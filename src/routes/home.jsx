@@ -15,10 +15,10 @@ import QRLinks from '../components/QRLinks'
 import { useNavigate } from 'react-router'
 
 export const meta = () => [
-  { title: 'Victor — Builder, Founder & Product Engineer' },
-  { name: 'description', content: 'From first idea to real-world usage — I build, ship, and scale products end-to-end. talkr.ai, yomimanga, manju, opus, powerx.' },
-  { property: 'og:title', content: 'Victor — Builder, Founder & Product Engineer' },
-  { property: 'og:description', content: 'I build products that run in the real world. Not concepts — real systems at scale.' },
+  { title: 'Victor Morel — Forward Deployer Engineer | AI Systems at Scale' },
+  { name: 'description', content: 'I deploy production-ready AI systems in the field — voice agents at talkr.ai, LLM pipelines, computer vision at 5M req/day. Not POCs. Systems that run.' },
+  { property: 'og:title', content: 'Victor Morel — Forward Deployer Engineer | AI Systems at Scale' },
+  { property: 'og:description', content: 'I deploy production AI in the field. Voice agents, LLM pipelines, vision at scale. talkr.ai, yomimanga, manju.' },
   { property: 'og:url', content: 'https://victor-morel.com/' },
 ]
 

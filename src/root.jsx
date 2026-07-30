@@ -15,35 +15,36 @@ export const meta = () => [
   { charset: 'utf-8' },
   { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
   // Default SEO — overridden per route
-  { title: 'Victor — Builder, Founder & Product Engineer' },
-  { name: 'description', content: 'Victor builds products that run in the real world — talkr.ai (voice AI), yomimanga (5M req/day), manju (image translation), opus, powerx.' },
-  { name: 'author', content: 'Victor' },
+  { title: 'Victor Morel — Forward Deployer Engineer | AI Systems at Scale' },
+  { name: 'description', content: 'I deploy production-ready AI systems in the field — voice agents at talkr.ai, LLM pipelines, computer vision at scale. Not POCs. Not demos. Systems that run.' },
+  { name: 'author', content: 'Victor Morel' },
   { name: 'robots', content: 'index, follow' },
   { name: 'theme-color', content: '#080808' },
   // OG defaults
   { property: 'og:type', content: 'website' },
-  { property: 'og:site_name', content: 'Victor — Portfolio' },
-  { property: 'og:title', content: 'Victor — Builder, Founder & Product Engineer' },
-  { property: 'og:description', content: 'I build products that matter — talkr.ai, yomimanga, manju, opus.' },
+  { property: 'og:site_name', content: 'Victor Morel — Forward Deployer Engineer' },
+  { property: 'og:title', content: 'Victor Morel — Forward Deployer Engineer | AI Systems at Scale' },
+  { property: 'og:description', content: 'I deploy production AI in the field — voice agents, LLM pipelines, vision systems at 5M req/day. talkr.ai, yomimanga, manju.' },
   { property: 'og:image', content: 'https://victor-morel.com/og-image.jpg' },
   { property: 'og:image:width', content: '1200' },
   { property: 'og:image:height', content: '630' },
   { property: 'og:url', content: 'https://victor-morel.com/' },
   // Twitter
   { name: 'twitter:card', content: 'summary_large_image' },
-  { name: 'twitter:title', content: 'Victor — Builder, Founder & Product Engineer' },
-  { name: 'twitter:description', content: 'I build products that matter — talkr.ai, yomimanga, manju, opus.' },
+  { name: 'twitter:title', content: 'Victor Morel — Forward Deployer Engineer | AI Systems at Scale' },
+  { name: 'twitter:description', content: 'I deploy production AI in the field — voice agents, LLM pipelines, vision systems at 5M req/day.' },
   { name: 'twitter:image', content: 'https://victor-morel.com/og-image.jpg' },
 ]
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: 'Victor',
+  name: 'Victor Morel',
   url: 'https://victor-morel.com',
-  jobTitle: 'Builder & Founder',
-  description: 'Entrepreneur and product engineer — talkr.ai, yomimanga, manju, opus, powerx.',
-  knowsAbout: ['Product Engineering', 'LLM & AI', 'PHP', 'Python', 'React', 'Computer Vision', 'Voice AI'],
+  jobTitle: 'Forward Deployer Engineer',
+  description: 'Forward Deployer Engineer specializing in production AI systems — voice agents, LLM pipelines, computer vision at scale. Built talkr.ai, yomimanga (5M req/day), manju.',
+  knowsAbout: ['AI Deployment', 'LLM Integration', 'Voice AI', 'Computer Vision', 'Prompt Engineering', 'Edge Infrastructure', 'MCP & AI Agents', 'React', 'PHP', 'Python'],
+  sameAs: ['https://github.com/vicfou'],
 }
 
 export default function Root() {
