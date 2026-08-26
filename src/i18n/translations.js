@@ -108,7 +108,17 @@ export const translations = {
     ],
 
     // ── Contact ─────────────────────────────────────────────
-    contact_label: '05 / Contact',
+    // ── Writing ─────────────────────────────────────────────
+    writing_label: '05 / Writing',
+    writing_h2_1: 'I write down what shipping actually taught me.',
+    writing_h2_2: 'In plain words.',
+    writing_sub:
+      'Field notes from production systems — voice agents, LLM pipelines, scaling decisions and the ones I got wrong. Written for whoever has to make the call, not only for engineers.',
+    writing_read: 'read',
+    writing_read_article: 'Read article',
+    writing_all: 'All writing',
+
+    contact_label: '06 / Contact',
     contact_h2_1: "Let's deploy something",
     contact_h2_2: 'that actually works.',
     contact_sub:
@@ -230,7 +240,17 @@ export const translations = {
     ],
 
     // ── Contact ─────────────────────────────────────────────
-    contact_label: '05 / Contact',
+    // ── Écrits ──────────────────────────────────────────────
+    writing_label: '05 / Écrits',
+    writing_h2_1: 'J’écris ce que la production m’a appris.',
+    writing_h2_2: 'En français simple.',
+    writing_sub:
+      'Des notes de terrain sur des systèmes en production — agents vocaux, pipelines LLM, décisions d’échelle et celles que j’ai ratées. Écrites pour celui qui doit trancher, pas seulement pour des ingénieurs.',
+    writing_read: 'de lecture',
+    writing_read_article: 'Lire l’article',
+    writing_all: 'Tous les écrits',
+
+    contact_label: '06 / Contact',
     contact_h2_1: 'Déployons quelque chose',
     contact_h2_2: 'qui fonctionne vraiment.',
     contact_sub:
