@@ -77,7 +77,7 @@ export const translations = {
     ],
 
     // ── Approach ────────────────────────────────────────────
-    approach_label: '03 / Approach',
+    approach_label: '04 / Approach',
     approach_h2: 'How I deploy — and why it ships.',
     approach_sub: "Most AI projects stall between demo and production. I close that gap — because I've been on the ground when it matters.",
     pillars: [
@@ -109,7 +109,7 @@ export const translations = {
 
     // ── Contact ─────────────────────────────────────────────
     // ── Writing ─────────────────────────────────────────────
-    writing_label: '05 / Writing',
+    writing_label: '03 / Writing',
     writing_h2_1: 'I write down what shipping actually taught me.',
     writing_h2_2: 'In plain words.',
     writing_sub:
@@ -209,7 +209,7 @@ export const translations = {
     ],
 
     // ── Approach ────────────────────────────────────────────
-    approach_label: '03 / Méthode',
+    approach_label: '04 / Méthode',
     approach_h2: 'Comment je déploie — et pourquoi ça passe en prod.',
     approach_sub: "La plupart des projets IA calent entre la démo et la production. Je ferme cet écart — parce que j'ai été sur le terrain quand ça comptait.",
     pillars: [
@@ -241,7 +241,7 @@ export const translations = {
 
     // ── Contact ─────────────────────────────────────────────
     // ── Écrits ──────────────────────────────────────────────
-    writing_label: '05 / Écrits',
+    writing_label: '03 / Écrits',
     writing_h2_1: 'J’écris ce que la production m’a appris.',
     writing_h2_2: 'En français simple.',
     writing_sub:

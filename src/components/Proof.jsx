@@ -106,7 +106,7 @@ export default function Proof() {
           variants={fadeUp} custom={0}
           className="flex items-center gap-3 mb-16"
         >
-          <span className="font-mono text-accent text-xs tracking-[0.3em] uppercase">04 / Proof</span>
+          <span className="font-mono text-accent text-xs tracking-[0.3em] uppercase">05 / Proof</span>
           <div className="h-px bg-border flex-1 max-w-xs" />
         </motion.div>
 

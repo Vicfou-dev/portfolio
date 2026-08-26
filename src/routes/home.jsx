@@ -57,9 +57,9 @@ function HomeContent() {
           <Hero />
           <Projects onCaseStudy={goToCaseStudy} />
           <About />
+          <Writing />
           <Approach />
           <Proof />
-          <Writing />
           <Contact />
         </main>
         <Footer />
