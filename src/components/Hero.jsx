@@ -118,6 +118,23 @@ export default function Hero() {
               {t('hero_sub')}
             </motion.p>
 
+            {/* Terms, in plain words. Freelance platforms publish the rate and
+                the availability of everyone listed on them, so on a contract
+                brief the criterion is answerable — and leaving it out is a
+                disadvantage against people who state it. */}
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.62 }}
+              className="font-mono text-sm text-muted mb-10 flex flex-wrap items-center gap-x-3 gap-y-1"
+            >
+              <span className="text-primary">{t('hero_terms_location')}</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-accent">{t('hero_terms_rate')}</span>
+              <span aria-hidden="true">·</span>
+              <span>{t('hero_terms_availability')}</span>
+            </motion.p>
+
             {/* CTAs */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
