@@ -32,8 +32,12 @@ function UAELeadLocaleSync() {
 
 function HomeContent() {
   const [loaded, setLoaded] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const [qrOpen, setQrOpen] = useState(false)
   const navigate = useNavigate()
+
+  // Mount flag: Loader is client-only so SSR and initial hydration agree (no mismatch)
+  useEffect(() => { setMounted(true) }, [])
 
   const handleLoadComplete = useCallback(() => setLoaded(true), [])
   const goToCaseStudy = useCallback(() => navigate('/case/yomimanga'), [navigate])
@@ -43,23 +47,22 @@ function HomeContent() {
       <UAELeadLocaleSync />
       <div className="noise-overlay" aria-hidden="true" />
 
-      {!loaded && <Loader onComplete={handleLoadComplete} />}
+      {/* Client-only overlay — content below is always in the DOM for SSR/crawlers */}
+      {mounted && !loaded && <Loader onComplete={handleLoadComplete} />}
 
-      {loaded && (
-        <div className="min-h-screen bg-bg text-primary">
-          <Navbar onQRLinks={() => setQrOpen(true)} />
-          <main>
-            <Hero />
-            <Projects onCaseStudy={goToCaseStudy} />
-            <About />
-            <Approach />
-            <Proof />
-            <Contact />
-          </main>
-          <Footer />
-          <CaseStudyNudge onOpen={goToCaseStudy} />
-        </div>
-      )}
+      <div className="min-h-screen bg-bg text-primary">
+        <Navbar onQRLinks={() => setQrOpen(true)} />
+        <main>
+          <Hero />
+          <Projects onCaseStudy={goToCaseStudy} />
+          <About />
+          <Approach />
+          <Proof />
+          <Contact />
+        </main>
+        <Footer />
+        <CaseStudyNudge onOpen={goToCaseStudy} />
+      </div>
 
       <AnimatePresence>
         {qrOpen && <QRLinks onClose={() => setQrOpen(false)} />}
