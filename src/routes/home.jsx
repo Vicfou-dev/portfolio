@@ -16,9 +16,9 @@ import QRLinks from '../components/QRLinks'
 import { useNavigate } from 'react-router'
 
 export const meta = () => [
-  { title: 'Victor Morel — Forward Deployer Engineer | AI Systems at Scale' },
-  { name: 'description', content: 'I deploy production-ready AI systems in the field — voice agents at talkr.ai, LLM pipelines, computer vision at 5M req/day. Not POCs. Systems that run.' },
-  { property: 'og:title', content: 'Victor Morel — Forward Deployer Engineer | AI Systems at Scale' },
+  { title: 'Victor Morel — Forward Deployed Engineer freelance, Paris | AI Systems in Production' },
+  { name: 'description', content: 'Victor Morel — Forward Deployed Engineer, freelance in Paris. I deploy production AI systems in the field: LLM pipelines, agents, voice at 5M req/day. Available for missions, 1 000 €/day.' },
+  { property: 'og:title', content: 'Victor Morel — Forward Deployed Engineer freelance, Paris' },
   { property: 'og:description', content: 'I deploy production AI in the field. Voice agents, LLM pipelines, vision at scale. talkr.ai, yomimanga, manju.' },
   { property: 'og:url', content: 'https://victor-morel.com/' },
 ]
