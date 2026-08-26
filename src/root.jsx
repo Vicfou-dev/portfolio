@@ -44,7 +44,11 @@ const jsonLd = {
   jobTitle: 'Forward Deployer Engineer',
   description: 'Forward Deployer Engineer specializing in production AI systems — voice agents, LLM pipelines, computer vision at scale. Built talkr.ai, yomimanga (5M req/day), manju.',
   knowsAbout: ['AI Deployment', 'LLM Integration', 'Voice AI', 'Computer Vision', 'Prompt Engineering', 'Edge Infrastructure', 'MCP & AI Agents', 'React', 'PHP', 'Python'],
-  sameAs: ['https://github.com/vicfou'],
+  sameAs: [
+    'https://github.com/Vicfou-dev',
+    'https://www.linkedin.com/in/victor-morel-pro',
+    'https://www.malt.fr/profile/victormorel1',
+  ],
 }
 
 export default function Root() {

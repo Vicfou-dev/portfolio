@@ -2,9 +2,17 @@ import { useRef } from 'react'
 import { motion, useInView, useScroll, useTransform } from 'framer-motion'
 import { useLang } from '../i18n/LangContext'
 
+// Full profile URLs, not the bare domains. The link is the identity: an agent
+// reading this page derives who I am from the path — the handle and the slug —
+// and `github.com/` on its own names nobody.
 const socials = [
-  { label: 'GitHub', href: 'https://github.com/', mono: 'github.com/vicfou-dev' },
-  { label: 'LinkedIn', href: 'https://linkedin.com/', mono: 'linkedin.com/in/victor-morel-pro' },
+  { label: 'GitHub', href: 'https://github.com/Vicfou-dev', mono: 'github.com/Vicfou-dev' },
+  {
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/victor-morel-pro',
+    mono: 'linkedin.com/in/victor-morel-pro',
+  },
+  { label: 'Malt', href: 'https://www.malt.fr/profile/victormorel1', mono: 'malt.fr/profile/victormorel1' },
 ]
 
 const fadeUp = {

@@ -1,5 +1,51 @@
 export const articles = [
   {
+    slug: 'goal-engine-client-case-study',
+    title: 'Goals, Not Prompts: What Building a Long-Running Agent for a Client Taught Me',
+    description:
+      'A client needed software that follows someone toward an objective for months, not a chatbot that answers for ninety seconds. Here is what that changed in the architecture — and the four decisions I would defend again.',
+    date: '2026-08-26',
+    readTime: '9 min',
+    tags: ['Case Study', 'AI Agents', 'LLM', 'Production', 'Client Delivery'],
+    ogImage: 'https://victor-morel.com/og-image.jpg',
+    content: `
+      <h2>The Brief</h2>
+      <p>A client came to me with a deceptively simple sentence: they wanted their product to help each user reach a personal objective — something that plays out over weeks or months, not over a single conversation.</p>
+      <p>Every proposal they had received described a chatbot. Chatbots are the wrong shape for this, and the reason is not technical snobbery. A chatbot is a function: message in, message out, and the interaction is over. An objective pursued over three months is a <em>process</em> — it has a state that outlives every conversation, it must act while nobody is watching, and it has to be able to say what happened last Tuesday and why.</p>
+      <p>So we did not build an agent. We built an engine that pursues Goals, and treated the chat as one interface on top of it.</p>
+
+      <h2>What "Goal, Not Prompt" Actually Means</h2>
+      <p>In the usual approach, the developer writes a system prompt and hopes the model behaves. In this one, the developer declares an objective: a name, an intent in plain language, the criteria that would make it a success, and an explicit list of what the system is allowed to do on the user's behalf.</p>
+      <p>The Goal is not the actor. It is a written intention plus a complete, replayable record of everything that happened while pursuing it. The runtime does the planning, the executing, the measuring and the replanning. The model reasons at a handful of named points — it proposes a plan, judges whether a criterion is met, extracts a fact, drafts a message — and the engine validates every single proposal before anything real happens.</p>
+      <p>The practical payoff is one that matters to a non-engineer: you can ask the system <em>why</em> it did something, and get an answer, because the answer was recorded rather than reconstructed after the fact.</p>
+
+      <h2>Decision 1 — Deterministic First</h2>
+      <p>Scheduling, permissions, execution, progress computation, lifecycle transitions: all of that is ordinary code. None of it goes through a model.</p>
+      <p>This is the decision people push back on most, and it is the one I would defend the hardest. A language model is excellent at judgement and terrible at bookkeeping. The moment you let it decide whether a step already ran, you have built a system whose behaviour you cannot reproduce twice. Keeping the plumbing deterministic means a bug is a bug — findable, fixable, and gone once fixed — rather than a tendency.</p>
+
+      <h2>Decision 2 — Everything Is an Event</h2>
+      <p>Nothing in the system is written directly. Every visible state is a projection over an append-only log of what happened, and it can be rebuilt from scratch after a restart.</p>
+      <p>That sounds like an internal detail until the day a user asks why they were contacted, or the client asks what the system did over the weekend. With a log, both are a query. Without one, both are an apology.</p>
+      <p>It also makes the whole thing testable in a way agent systems usually are not: you replay the log and you get the same result. That is how the engine has a real test suite instead of a folder of screenshots.</p>
+
+      <h2>Decision 3 — Permissions Can Only Tighten</h2>
+      <p>A Goal can spawn a child Goal. A component can ask to be allowed more. An untrusted caller can hand in its own specification. In every one of those cases, the result can only ever <em>narrow</em> what was granted — never widen it, and never by leaving something out.</p>
+      <p>This is the rule that lets an autonomous system touch anything irreversible. Sending an email, charging a card, writing to a customer's record: each is declared, each carries whether it needs a human to approve it, and no clever chain of delegation can quietly upgrade its own rights. Security by omission is the failure mode of every permissive system, and the only reliable cure is to make omission mean <em>less</em>, never more.</p>
+
+      <h2>Decision 4 — Cost Is an Architectural Constraint, Not a Bill</h2>
+      <p>A system that runs for months, on its own, cannot be allowed to reason freely. So reasoning is routed down a deliberate ladder: a deterministic rule if one applies, then a cached decision, then a cheap model, then an expensive one, then a human — with a recorded cost for every step and a hard ceiling that stops the Goal rather than the invoice.</p>
+      <p>I have watched an unpriced model turn a modest monthly spend into a number nobody expected, on a different project entirely. Since then I treat the cost ledger as a first-class part of the domain, not as something the finance team discovers later.</p>
+
+      <h2>What I Would Do Differently</h2>
+      <p>I would build the introspection surface earlier. The engine got a command line and a visual inspector well after the core was working, and for a few weeks the only way to understand a Goal's behaviour was to read the event log by hand. Every day of that was slower than the day it would have cost to build the viewer.</p>
+      <p>I would also resist the pull toward making the model do more. Every time something was hard, the tempting fix was to hand it to the model and let it figure it out. That works in a demo and rots in production. The times I resisted are the parts of the system I still trust.</p>
+
+      <h2>The Part That Generalises</h2>
+      <p>The client got software that pursues objectives over months, explains itself, and cannot exceed the permissions it was given. The engine behind it stays theirs.</p>
+      <p>What generalises is the framing, and it is worth saying plainly to anyone weighing an AI project: the interesting question is almost never "which model". It is what the system is allowed to do, what it records, what happens when it is wrong, and what it costs to run for a year. Those four answers determine whether you end up with a product or a demo. The model, by now, is the easy part.</p>
+    `,
+  },
+  {
     slug: 'voice-ai-production-lessons',
     title: 'Voice AI in Production: What 7 Years Building talkr.ai Taught Me',
     description: 'Real lessons from 7 years building and scaling a voice AI platform in production — context windows, latency, edge cases, and why most voice demos fail in the real world.',
