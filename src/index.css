@@ -67,7 +67,7 @@ a:focus-visible {
   outline-offset: 5px;
 }
 ::selection {
-  background: #fc4a22;
+  background: #bc300e;
   color: white;
 }
 svg {
@@ -155,7 +155,7 @@ nav a[aria-current]:after {
   gap: 2px;
 }
 .languages span {
-  color: #aaa9a5;
+  color: #76756e;
   font-weight: 400;
 }
 .languages button {
@@ -164,7 +164,7 @@ nav a[aria-current]:after {
   letter-spacing: 0.01em;
 }
 .languages button[aria-pressed='false'] {
-  color: #71706c;
+  color: #66655f;
   font-weight: 400;
 }
 #toggle {
@@ -193,7 +193,7 @@ nav a[aria-current]:after {
 .circle {
   display: grid;
   place-items: center;
-  border: 1px solid #aaa9a4;
+  border: 1px solid #85847e;
   border-radius: 50%;
   width: 46px;
   height: 46px;
@@ -228,7 +228,7 @@ nav a[aria-current]:after {
 #rail a:after {
   content: '';
   width: 10px;
-  background: #9b9a94;
+  background: #85847e;
   height: 1px;
   transition: width 0.25s;
 }
@@ -418,7 +418,7 @@ h3 svg {
 @media (hover: hover) {
   a:hover,
   .languages button:hover {
-    color: #c93510;
+    color: #bd300e;
   }
   #rail a:hover:after {
     background: var(--red);
@@ -475,6 +475,12 @@ h3 svg {
   }
   nav {
     display: none;
+  }
+  html:has(header.menu) {
+    overflow: hidden;
+  }
+  header.menu {
+    z-index: 5;
   }
   .menu nav {
     display: flex;

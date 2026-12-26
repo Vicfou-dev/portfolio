@@ -5,4 +5,5 @@ export default [
   route('case/yomimanga', 'routes/case.yomimanga.jsx'),
   route('blog', 'routes/blog._index.jsx'),
   route('blog/:slug', 'routes/blog.$slug.jsx'),
+  route('*', 'routes/not-found.jsx'),
 ]

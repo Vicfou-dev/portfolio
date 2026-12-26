@@ -20,6 +20,14 @@ export default function Header({ active }) {
       ]
   useEffect(() => {
     if (!open) return
+    const background = document.querySelectorAll('main, #rail, footer')
+    background.forEach((node) => {
+      node.inert = true
+    })
+    document.querySelector('#nav a')?.focus({ preventScroll: true })
+    const desktop = matchMedia('(min-width: 761px) and (aspect-ratio > 1/1)')
+    const reset = () => setOpen(false)
+    desktop.addEventListener('change', reset)
     const close = (e) => {
       if (e.key === 'Escape') {
         setOpen(false)
@@ -27,7 +35,13 @@ export default function Header({ active }) {
       }
     }
     window.addEventListener('keydown', close)
-    return () => window.removeEventListener('keydown', close)
+    return () => {
+      background.forEach((node) => {
+        node.inert = false
+      })
+      desktop.removeEventListener('change', reset)
+      window.removeEventListener('keydown', close)
+    }
   }, [open])
   return (
     <header className={open ? 'menu' : ''}>
