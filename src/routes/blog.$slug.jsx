@@ -1,9 +1,13 @@
 import { localized } from '../site'
-import { Link, useLoaderData, useOutletContext } from 'react-router'
+import { Link, redirect, useLoaderData, useOutletContext } from 'react-router'
 import { articles, getArticle } from '../data/articles'
 import { Reading, Byline, ArticleList } from '../components/Reading'
 
+// Withdrawn articles. Their old links lead to the blog.
+const withdrawn = ['product-engineering-2026']
+
 export function loader({ params }) {
+  if (withdrawn.includes(params.slug)) return redirect('/blog', 301)
   const article = getArticle(params.slug)
   if (!article) throw new Response('Not Found', { status: 404 })
   const others = articles

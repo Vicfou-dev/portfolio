@@ -28,11 +28,11 @@
       <description>How I built manju's real-time image text extraction and translation system — the technical decisions behind the OCR pipeline, model selection, latency optimization, and handling text in complex image layouts.</description>
     </item>
     <item>
-      <title>Voice AI in Production: What 7 Years Building talkr.ai Taught Me</title>
+      <title>Voice AI in Production: What Building talkr.ai Taught Me</title>
       <link>https://victor-morel.com/blog/voice-ai-production-lessons</link>
       <guid>https://victor-morel.com/blog/voice-ai-production-lessons</guid>
       <pubDate>Mon, 15 Jun 2026 00:00:00 GMT</pubDate>
-      <description>Real lessons from 7 years building and scaling a voice AI platform in production — context windows, latency, edge cases, and why most voice demos fail in the real world.</description>
+      <description>Real lessons from building and scaling a voice AI platform in production — context windows, latency, edge cases, and why most voice demos fail in the real world.</description>
     </item>
     <item>
       <title>Prompt Engineering in Production: What Actually Works (From Someone Who's Been Doing It Since GPT-3)</title>
@@ -82,13 +82,6 @@
       <guid>https://victor-morel.com/blog/web3-ux-self-custodial-wallets</guid>
       <pubDate>Thu, 05 Mar 2026 00:00:00 GMT</pubDate>
       <description>Building powerx revealed every unsolved UX problem in self-custodial crypto wallets. Here's the honest breakdown of what makes Web3 wallet UX hard, what we built to fix it, and what the industry still gets wrong.</description>
-    </item>
-    <item>
-      <title>Product Engineering in 2026: The Case for Building Alone (and Building More)</title>
-      <link>https://victor-morel.com/blog/product-engineering-2026</link>
-      <guid>https://victor-morel.com/blog/product-engineering-2026</guid>
-      <pubDate>Sat, 14 Feb 2026 00:00:00 GMT</pubDate>
-      <description>The solo founder / product engineer model has fundamentally changed. AI tools, global infrastructure, and distribution channels mean one person can do what a team of ten did in 2020. Here's what that looks like in practice.</description>
     </item>
   </channel>
 </rss>

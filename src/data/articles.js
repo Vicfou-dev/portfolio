@@ -46,8 +46,8 @@ export const articles = [
   },
   {
     slug: 'voice-ai-production-lessons',
-    title: 'Voice AI in Production: What 7 Years Building talkr.ai Taught Me',
-    description: 'Real lessons from 7 years building and scaling a voice AI platform in production — context windows, latency, edge cases, and why most voice demos fail in the real world.',
+    title: 'Voice AI in Production: What Building talkr.ai Taught Me',
+    description: 'Real lessons from building and scaling a voice AI platform in production — context windows, latency, edge cases, and why most voice demos fail in the real world.',
     date: '2026-06-15',
     readTime: '8 min',
     tags: ['Voice AI', 'LLM', 'Production', 'talkr.ai'],
@@ -55,7 +55,7 @@ export const articles = [
       <h2>The Demo Problem</h2>
       <p>Voice AI demos are easy. You record a clean sentence, the LLM generates a perfect response, the TTS reads it back in 600ms. Impressive. The product demo kills it. Then you ship it.</p>
       <p>And then users start talking. They pause mid-sentence. They cough. They have accents. They ask three things at once. They say "uh" fourteen times. They stay silent for four seconds waiting for a response. They interrupt the agent mid-answer. The demo breaks within minutes.</p>
-      <p>I've been building <a href="https://talkr.ai" target="_blank" rel="noopener">talkr.ai</a> for 7 years — a platform that lets developers ship voice agents that handle real conversations. Here's what I actually learned.</p>
+      <p>I co-founded <a href="https://talkr.ai" target="_blank" rel="noopener">talkr.ai</a>, a platform that lets developers ship voice agents that handle real conversations, and was its CTO. Here's what I actually learned.</p>
 
       <h2>Latency is a Product Decision</h2>
       <p>The first time someone told me "your bot feels slow", I went looking for a faster STT model. Wrong instinct.</p>
@@ -82,7 +82,7 @@ export const articles = [
       <p>With LLMs getting better at instruction following, the bottleneck has shifted from "can the model understand intent" to "can the infrastructure handle the side effects reliably." The model is mostly solved. The plumbing is where you earn your edge.</p>
 
       <h2>What's Coming</h2>
-      <p>The next shift isn't better models — it's persistent agents. Voice agents that remember your last 10 calls, that track open items across sessions, that proactively call you back when something changes. We're building toward that at talkr.ai. The infrastructure primitives (streaming, tool use, memory) are all there. The product design is the hard part now.</p>
+      <p>The next shift isn't better models — it's persistent agents. Voice agents that remember your last 10 calls, that track open items across sessions, that proactively call you back when something changes. The infrastructure primitives (streaming, tool use, memory) are all there. The product design is the hard part now.</p>
     `,
   },
 
@@ -187,7 +187,7 @@ export const articles = [
       <h2>Why This Matters More Than the Hype Suggests</h2>
       <p>The mainstream coverage of MCP focuses on "Claude can now browse the web" or "Claude can read your files." That's the surface level. The deeper implication is architectural.</p>
       <p>MCP makes AI capabilities composable. You build a tool once as an MCP server; any AI system that speaks MCP can use it. Instead of building AI integrations for each product you ship, you build a library of MCP servers that snap together. The investment in one integration pays dividends across every future product.</p>
-      <p>For a solo founder building multiple AI products — which is my situation — this is transformative. The voice capabilities I built for <a href="https://talkr.ai" target="_blank" rel="noopener">talkr.ai</a>'s agent system, the image processing tools I built for <a href="https://manju.pro" target="_blank" rel="noopener">manju</a>: these can be exposed as MCP servers and reused across future products. The knowledge doesn't stay siloed in one codebase.</p>
+      <p>For anyone building several AI products, this is transformative. The voice capabilities I built for <a href="https://talkr.ai" target="_blank" rel="noopener">talkr.ai</a>'s agent system, the image processing tools I built for <a href="https://manju.pro" target="_blank" rel="noopener">manju</a>: these can be exposed as MCP servers and reused across future products. The knowledge doesn't stay siloed in one codebase.</p>
 
       <h2>What Good MCP Design Looks Like</h2>
       <p>The protocol doesn't constrain bad design — you can build terrible MCP servers. The things that make an MCP server good:</p>
@@ -205,41 +205,6 @@ export const articles = [
       <h2>Where to Start</h2>
       <p>If you're building AI products and haven't explored MCP yet, start by reading the spec (it's short) and building one server for something you already have: your product's database, your CRM, your internal tools. The lightbulb moment comes when you realize the agent you built for one use case can use a completely different tool set tomorrow — without you changing a line of agent code.</p>
       <p>That's the compounding effect of standardization. And it's why MCP is less of a feature and more of a platform shift.</p>
-    `,
-  },
-
-  {
-    slug: 'product-engineering-2026',
-    title: 'Product Engineering in 2026: The Case for Building Alone (and Building More)',
-    description: 'The solo founder / product engineer model has fundamentally changed. AI tools, global infrastructure, and distribution channels mean one person can do what a team of ten did in 2020. Here\'s what that looks like in practice.',
-    date: '2026-02-14',
-    readTime: '7 min',
-    tags: ['Product Engineering', 'Solo Founder', 'AI Tools', 'Indie Hacking'],
-    content: `
-      <h2>The Shift That Happened Quietly</h2>
-      <p>In 2020, a solo founder could realistically own a small SaaS with a few thousand users. In 2026, a solo founder can own a platform serving millions. Not because the work got easier — it didn't — but because the leverage available to a single skilled person changed dramatically.</p>
-      <p>I run five live products: <a href="https://talkr.ai" target="_blank" rel="noopener">talkr.ai</a>, <a href="https://yomimanga.com" target="_blank" rel="noopener">yomimanga</a>, <a href="https://manju.pro" target="_blank" rel="noopener">manju</a>, <a href="https://syopus.com" target="_blank" rel="noopener">opus</a>, and <a href="https://www.powerx.one" target="_blank" rel="noopener">powerx</a>. None of them have teams. All of them are in production and growing. Here's how that's possible.</p>
-
-      <h2>The Product Engineer Mindset</h2>
-      <p>"Product engineer" has become a job title. I've been doing it as a way of working. The distinction: a product engineer doesn't separate "what to build" from "how to build it." They own the problem end-to-end — from user insight to shipped code to measured outcome.</p>
-      <p>This isn't a new concept, but the tools to execute on it have finally caught up. The gap between a vision and a working implementation has collapsed. Which means the thing that used to block solo founders — "I can design it but I can't build it fast enough" or "I can build it but I can't design it" — matters less. You move fast across the full stack.</p>
-
-      <h2>What AI Gives You (and What It Doesn't)</h2>
-      <p>AI coding tools gave me back ~30% of my engineering time. That time goes back into product thinking and user conversations — the parts that require a human. The net effect isn't "I work less," it's "I ship more before running out of steam."</p>
-      <p>What AI doesn't give you: taste, judgment, and user empathy. The reason most vibe-coded products feel hollow is that the builder didn't have a point of view on what they were building. AI can execute your vision with unprecedented speed. It cannot generate the vision.</p>
-      <p>The formula that works: strong point of view on what to build (earned through user conversations and domain depth) × AI-accelerated execution = products that are both right and fast. Either without the other is insufficient.</p>
-
-      <h2>Global Infrastructure as a Force Multiplier</h2>
-      <p>Deploying globally used to mean: devops team, multi-region setup, complex routing configuration, five-digit infrastructure bills. In 2026, Cloudflare Workers lets me deploy to 300+ locations worldwide with a single command. CDN, edge compute, and global caching are commoditized.</p>
-      <p>This matters for products like yomimanga where 60% of users are in Asia. Serving them from a US data center would mean 200ms+ latency on every request. Serving from edge locations means 30-50ms. The product just feels faster — which is a competitive advantage a solo founder now has access to at near-zero marginal cost.</p>
-
-      <h2>The Discipline of Scope</h2>
-      <p>The bottleneck for a solo founder isn't hours or capability — it's focus. Five products sounds like scattered energy. It's the opposite when you structure it right: each product has a clear owner (me), a clear user, and a clear success metric. Context switching is real, but scope discipline prevents it from being fatal.</p>
-      <p>My rule: a product gets attention proportional to its growth. Products that aren't growing don't get feature work — they get maintenance. This sounds cold but it's what keeps everything moving. Resource allocation based on momentum, not attachment.</p>
-
-      <h2>What This Means for Hiring</h2>
-      <p>I get asked regularly "when will you hire?" My honest answer: when I find something I can't do better solo. Distribution is the current bottleneck — not engineering, not product, not design. The first hire, when it happens, will be a growth-focused person who multiplies reach, not an engineer who duplicates capability.</p>
-      <p>The talent bar for that first hire is consequently very high. They need to understand product deeply enough to prioritize intelligently, and they need to own distribution end-to-end. That person is rare. Until I find them, I'll keep building.</p>
     `,
   },
 
@@ -353,7 +318,7 @@ export const articles = [
       <h2>Chain-of-Thought: Use It Where It Matters, Skip It Where It Doesn't</h2>
       <p>Chain-of-thought prompting (asking the model to reason step by step before answering) genuinely improves accuracy on complex reasoning tasks. It also adds tokens — which means latency and cost.</p>
       <p>My routing rule: CoT for decisions with more than 3 conditions, factual synthesis across multiple sources, and any output where an incorrect answer has high cost. Skip CoT for classification with clear categories, simple extraction, and latency-critical paths where accuracy is already above threshold.</p>
-      <p>In talkr.ai's agent system, we route to CoT dynamically: if the intent classifier confidence is below 0.85, we trigger a CoT reasoning pass before selecting the response strategy. Above 0.85, we respond directly. This cuts average token use by ~30% on the high-volume, simple-intent majority while preserving quality on the complex cases that need it.</p>
+      <p>In talkr.ai's agent system, we routed to CoT dynamically: if the intent classifier confidence was below 0.85, we triggered a CoT reasoning pass before selecting the response strategy. Above 0.85, we responded directly. This cut average token use by ~30% on the high-volume, simple-intent majority while preserving quality on the complex cases that needed it.</p>
 
       <h2>Few-Shot Selection Over Static Examples</h2>
       <p>Static few-shot examples in your system prompt are better than no examples. Dynamic few-shot selection — choosing examples at runtime based on similarity to the current input — is substantially better.</p>
@@ -367,7 +332,7 @@ export const articles = [
 
       <h2>Evaluation Before Optimization</h2>
       <p>The mistake I made most in early LLM work: optimizing prompts based on vibes. "This version feels better" is not a measurement. Build an evaluation set — 100-200 representative inputs with ground truth outputs — before you start optimizing. Run every prompt change against it. Track the number.</p>
-      <p>For talkr.ai, the eval set is 500 voice agent conversations with human-rated response quality. Every prompt change is measured against it before shipping. We've caught regressions that felt like improvements, and improvements that felt like regressions, in roughly equal measure. The eval set is the ground truth. Your intuition is a hypothesis.</p>
+      <p>For talkr.ai, the eval set was 500 voice agent conversations with human-rated response quality. Every prompt change was measured against it before shipping. We caught regressions that felt like improvements, and improvements that felt like regressions, in roughly equal measure. The eval set is the ground truth. Your intuition is a hypothesis.</p>
 
       <h2>Model Selection Is Also Prompt Design</h2>
       <p>Different models have different strengths that affect how you should prompt them. Claude excels at instruction following and structured output; its default verbosity needs to be explicitly constrained for concise outputs. GPT-4o is faster on structured tasks; it benefits from more explicit step decomposition. Gemini Flash is cost-effective for high-volume classification; its instruction following is strong but benefits from very explicit output constraints.</p>
