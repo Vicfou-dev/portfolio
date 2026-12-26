@@ -1,27 +1,13 @@
 import { renderToReadableStream } from 'react-dom/server.browser'
 import { ServerRouter } from 'react-router'
 
-export default async function handleRequest(
-  request,
-  responseStatusCode,
-  responseHeaders,
-  routerContext
-) {
+export default async function handleRequest(request, status, headers, context) {
   const stream = await renderToReadableStream(
-    <ServerRouter context={routerContext} url={request.url} />,
-    { signal: request.signal }
+    <ServerRouter context={context} url={request.url} />,
+    { signal: request.signal },
   )
-
-  // Wait for all Suspense / deferred data to resolve so the stream includes
-  // the __reactRouterContext.streamController.close() scripts react-router injects.
-  await stream.allReady
-
-  const html = await new Response(stream).text()
-
-  responseHeaders.set('Content-Type', 'text/html; charset=utf-8')
-
-  return new Response('<!DOCTYPE html>' + html, {
-    headers: responseHeaders,
-    status: responseStatusCode,
-  })
+  headers.set('Content-Type', 'text/html; charset=utf-8')
+  headers.set('Cache-Control', 'private, no-cache')
+  headers.append('Vary', 'Cookie')
+  return new Response(stream, { headers, status })
 }

@@ -1,82 +1,340 @@
-import { useState, useCallback, useEffect } from 'react'
-import { AnimatePresence } from 'framer-motion'
-import { LangProvider, useLang } from '../i18n/LangContext'
-import Loader from '../components/Loader'
-import Navbar from '../components/Navbar'
-import Hero from '../components/Hero'
-import About from '../components/About'
-import Projects from '../components/Projects'
-import Approach from '../components/Approach'
-import Proof from '../components/Proof'
-import Writing from '../components/Writing'
-import Contact from '../components/Contact'
-import Footer from '../components/Footer'
-import CaseStudyNudge from '../components/CaseStudyNudge'
-import QRLinks from '../components/QRLinks'
-import { useNavigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { useOutletContext } from 'react-router'
+import Header from '../components/Header'
+import { useFlight } from '../flight/useFlight'
 
-export const meta = () => [
-  { title: 'Victor Morel — Forward Deployed Engineer freelance, Paris | AI Systems in Production' },
-  { name: 'description', content: 'Victor Morel — Forward Deployed Engineer, freelance in Paris. I deploy production AI systems in the field: LLM pipelines, agents, voice at 5M req/day. Available for missions, 1 000 €/day.' },
-  { property: 'og:title', content: 'Victor Morel — Forward Deployed Engineer freelance, Paris' },
-  { property: 'og:description', content: 'I deploy production AI in the field. Voice agents, LLM pipelines, vision at scale. talkr.ai, yomimanga, manju.' },
-  { property: 'og:url', content: 'https://victor-morel.com/' },
-]
-
-function UAELeadLocaleSync() {
-  const { lang } = useLang()
+function Paris() {
+  const [now, setNow] = useState('')
   useEffect(() => {
-    window.UAELead?.setLocale(lang)
-  }, [lang])
-  return null
-}
-
-function HomeContent() {
-  const [loaded, setLoaded] = useState(false)
-  const [mounted, setMounted] = useState(false)
-  const [qrOpen, setQrOpen] = useState(false)
-  const navigate = useNavigate()
-
-  // Mount flag: Loader is client-only so SSR and initial hydration agree (no mismatch)
-  useEffect(() => { setMounted(true) }, [])
-
-  const handleLoadComplete = useCallback(() => setLoaded(true), [])
-  const goToCaseStudy = useCallback(() => navigate('/case/yomimanga'), [navigate])
-
+    const fmt = new Intl.DateTimeFormat('fr-FR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Europe/Paris',
+    })
+    const tick = () => setNow(fmt.format(new Date()))
+    tick()
+    const id = setInterval(tick, 15000)
+    return () => clearInterval(id)
+  }, [])
+  const [h, m] = (now || '00:00').split(':').map(Number)
   return (
-    <>
-      <UAELeadLocaleSync />
-      <div className="noise-overlay" aria-hidden="true" />
-
-      {/* Client-only overlay — content below is always in the DOM for SSR/crawlers */}
-      {mounted && !loaded && <Loader onComplete={handleLoadComplete} />}
-
-      <div className="min-h-screen bg-bg text-primary">
-        <Navbar onQRLinks={() => setQrOpen(true)} />
-        <main>
-          <Hero />
-          <Projects onCaseStudy={goToCaseStudy} />
-          <About />
-          <Writing />
-          <Approach />
-          <Proof />
-          <Contact />
-        </main>
-        <Footer />
-        <CaseStudyNudge onOpen={goToCaseStudy} />
-      </div>
-
-      <AnimatePresence>
-        {qrOpen && <QRLinks onClose={() => setQrOpen(false)} />}
-      </AnimatePresence>
-    </>
+    <div className="place">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="9" />
+        <path transform={`rotate(${h * 30 + m / 2} 10 10)`} d="M10 10V5" />
+        <path transform={`rotate(${m * 6} 10 10)`} d="M10 10V3" />
+      </svg>
+      Paris, FR <time>{now}</time>
+    </div>
   )
 }
 
 export default function Home() {
+  const { fr } = useOutletContext()
+  const active = useFlight()
+  const rail = [
+    ['victor', 'Victor Morel'],
+    ['powerx', 'PowerX'],
+    ['talkr', 'Talkr.ai'],
+    ['edf', 'EDF'],
+    ['naval', 'Naval Group'],
+    ['mozilla', 'Mozilla'],
+    ['genesys', 'Genesys'],
+    ['ces', '4 × CES'],
+    ['chiffres', fr ? 'En chiffres' : 'In numbers'],
+    ['projets', fr ? 'Autres projets' : 'Other projects'],
+    ['contact', 'Contact'],
+  ]
+  const next = (active + 1) % rail.length
+  const cue =
+    next === 0
+      ? fr
+        ? 'Retour en haut'
+        : 'Back to top'
+      : active
+        ? fr
+          ? 'Suite'
+          : 'Next'
+        : fr
+          ? 'Défiler'
+          : 'Scroll'
+  const current = active >= 2 && active <= 8 ? 'talkr' : rail[active][0]
   return (
-    <LangProvider>
-      <HomeContent />
-    </LangProvider>
+    <>
+      <svg
+        className="symbols"
+        aria-hidden="true"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.65"
+            d="M4 20 20 4M4 4h16v16"
+          />
+        </symbol>
+        <symbol id="down" viewBox="0 0 24 24">
+          <path
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            d="M12 1v21M3 13l9 9 9-9"
+          />
+        </symbol>
+      </svg>
+      <div id="sky" aria-hidden="true">
+        <canvas></canvas>
+      </div>
+
+      <Header active={'#' + current} />
+      <main>
+        <section className="chapter" id="victor">
+          <div className="name">
+            <h1>
+              Victor
+              <br />
+              Morel
+            </h1>
+            <p className="role">
+              COO <span>{fr ? 'chez' : 'at'}</span>{' '}
+              <a href="#powerx">
+                PowerX
+                <svg aria-hidden="true">
+                  <use href="#arrow" />
+                </svg>
+              </a>
+            </p>
+          </div>
+          <blockquote>
+            <svg viewBox="0 0 40 30" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M0 29V16Q0 3 16 0v5Q7 7 7 15h9v14ZM22 29V16Q22 3 38 0v5Q29 7 29 15h9v14Z"
+              />
+            </svg>
+            <p>
+              {fr
+                ? 'La meilleure technologie ne vaut rien sans distribution. Je mets la technologie au service de la distribution.'
+                : 'The best technology is worthless without distribution. I put tech at the service of distribution.'}
+            </p>
+          </blockquote>
+        </section>
+        <section className="chapter" id="powerx">
+          <div className="copy">
+            <h2>PowerX</h2>
+            <p>
+              {fr
+                ? 'Je suis COO de PowerX. Notre portefeuille crypto réunit fil social, messagerie, vidéo et échange d’actifs sous une même identité. Chacun garde le contrôle de ses clés.'
+                : 'I’m COO at PowerX. Our self-custodial wallet brings a social feed, messaging, video and crypto exchange together under one identity.'}
+            </p>
+            <a
+              className="next"
+              href="https://www.powerx.one"
+              target="_blank"
+              rel="noopener"
+            >
+              powerx.one
+              <svg aria-hidden="true">
+                <use href="#arrow" />
+              </svg>
+            </a>
+          </div>
+        </section>
+        <section className="chapter right" id="talkr">
+          <div className="copy">
+            <h2>Talkr.ai</h2>
+            <p>
+              {fr
+                ? 'J’ai cofondé Talkr.ai, une startup française d’IA vocale, dont j’ai été le CTO.'
+                : 'I co-founded Talkr.ai, a French voice AI startup, and served as its CTO.'}
+            </p>
+            <a className="next" href="#edf">
+              <span>
+                {fr ? 'L’IA vocale sur le terrain' : 'Voice AI in practice'}
+              </span>
+              <svg aria-hidden="true">
+                <use href="#down" />
+              </svg>
+            </a>
+          </div>
+        </section>
+        <section className="chapter" id="edf">
+          <div className="copy">
+            <h2>EDF</h2>
+            <p>
+              {fr
+                ? 'Avec Talkr.ai, nous avons lancé les assistants vocaux des centres d’appels d’EDF, puis accompagné leur montée en charge.'
+                : 'At Talkr.ai, we launched and scaled voice assistants for EDF’s call centers.'}
+            </p>
+          </div>
+        </section>
+        <section className="chapter high" id="naval">
+          <div className="copy">
+            <h2>Naval Group</h2>
+            <p>
+              {fr
+                ? 'Chez Talkr.ai, nous avons développé une application pour transmettre des informations critiques en temps réel et un chatbot pour former les équipages.'
+                : 'At Talkr.ai, we built an app to deliver critical information in real time and a chatbot to train crews.'}
+            </p>
+          </div>
+        </section>
+        <section className="chapter right" id="mozilla">
+          <div className="copy">
+            <h2>Mozilla</h2>
+            <p>
+              {fr
+                ? 'Avec Talkr.ai, j’ai contribué à Common Voice, la base ouverte d’enregistrements vocaux de Mozilla.'
+                : 'With Talkr.ai, I contributed to Common Voice, Mozilla’s open collection of voice recordings.'}
+            </p>
+          </div>
+        </section>
+        <section className="chapter" id="genesys">
+          <div className="copy">
+            <h2>Genesys</h2>
+            <p>
+              {fr
+                ? 'Nous avons entièrement intégré Talkr.ai à Genesys Cloud.'
+                : 'We fully integrated Talkr.ai with Genesys Cloud.'}
+            </p>
+          </div>
+        </section>
+        <section className="chapter high" id="ces">
+          <div className="copy">
+            <h2>
+              4 <span>×</span> CES
+            </h2>
+            <p>{fr ? 'Las Vegas, Nevada.' : 'Las Vegas, Nevada.'}</p>
+            <p>
+              {fr
+                ? 'J’ai présenté les solutions d’IA vocale de Talkr.ai lors de quatre éditions du CES.'
+                : 'I presented Talkr.ai’s voice AI solutions at four editions of CES.'}
+            </p>
+          </div>
+        </section>
+        <section className="chapter right" id="chiffres">
+          <div className="copy">
+            <h2 className="sr">{fr ? 'En chiffres' : 'In numbers'}</h2>
+            <dl>
+              <div>
+                <dt>
+                  10K<span>+</span>
+                </dt>
+                <dd>{fr ? 'utilisateurs' : 'users'}</dd>
+              </div>
+              <div>
+                <dt>
+                  5M<span>+</span>
+                </dt>
+                <dd>{fr ? 'requêtes par jour' : 'requests per day'}</dd>
+              </div>
+              <div>
+                <dt>
+                  5<span>+</span>
+                </dt>
+                <dd>{fr ? 'produits créés' : 'products built'}</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+        <section className="chapter right" id="projets">
+          <div className="copy">
+            <h2 className="sr">{fr ? 'Autres projets' : 'Other projects'}</h2>
+            <article>
+              <h3>Cadence</h3>
+              <p>
+                {fr
+                  ? 'Coaching par IA sur iOS et Android.'
+                  : 'AI coaching on iOS and Android.'}
+              </p>
+            </article>
+            <article>
+              <h3>Yunaza</h3>
+              <p>
+                {fr
+                  ? 'Une application d’IA pour mieux se connaître et comprendre ses relations. Bientôt disponible.'
+                  : 'An AI app for self-reflection and relationships. Coming soon.'}
+              </p>
+            </article>
+            <article>
+              <h3>
+                <a href="https://manju.pro" target="_blank" rel="noopener">
+                  manju.pro
+                  <svg aria-hidden="true">
+                    <use href="#arrow" />
+                  </svg>
+                </a>
+              </h3>
+              <p>
+                {fr
+                  ? 'Traduction en temps réel directement dans les images.'
+                  : 'Real-time translation directly inside images.'}
+              </p>
+            </article>
+          </div>
+        </section>
+        <section className="chapter" id="contact">
+          <div className="copy">
+            <h2>Victor Morel</h2>
+            <p>
+              {fr
+                ? 'Français, basé à Paris. J’ai enseigné à l’EPSI de 2021 à 2023.'
+                : 'French, based in Paris. I taught at EPSI from 2021 to 2023.'}
+            </p>
+            <p>
+              {fr
+                ? 'Je pratique toujours le reverse engineering et l’optimisation extrême.'
+                : 'I still work on reverse engineering and extreme optimization.'}
+            </p>
+            <div className="links">
+              <a href="mailto:victormorel.pro@gmail.com">
+                victormorel.pro@gmail.com
+                <svg aria-hidden="true">
+                  <use href="#arrow" />
+                </svg>
+              </a>
+              <a href="/blog">
+                Blog
+                <svg aria-hidden="true">
+                  <use href="#arrow" />
+                </svg>
+              </a>
+              <a
+                href="https://www.linkedin.com/in/victor-morel-pro"
+                target="_blank"
+                rel="noopener"
+              >
+                LinkedIn
+                <svg aria-hidden="true">
+                  <use href="#arrow" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+      <aside id="rail">
+        {rail.map(([id, name], index) => (
+          <a
+            key={id}
+            href={'#' + id}
+            aria-current={index === active ? 'step' : undefined}
+          >
+            <span>{name}</span>
+          </a>
+        ))}
+      </aside>
+      <footer>
+        <a href={'#' + rail[next][0]} id="advance">
+          <span className="circle">
+            <svg aria-hidden="true">
+              <use href="#down" />
+            </svg>
+          </span>
+          <span>{cue}</span>
+        </a>
+        <Paris />
+      </footer>
+    </>
   )
 }

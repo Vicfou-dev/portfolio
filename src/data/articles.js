@@ -7,7 +7,6 @@ export const articles = [
     date: '2026-08-26',
     readTime: '9 min',
     tags: ['Case Study', 'AI Agents', 'LLM', 'Production', 'Client Delivery'],
-    ogImage: 'https://victor-morel.com/og-image.jpg',
     content: `
       <h2>The Brief</h2>
       <p>A client came to me with a deceptively simple sentence: they wanted their product to help each user reach a personal objective — something that plays out over weeks or months, not over a single conversation.</p>
@@ -52,7 +51,6 @@ export const articles = [
     date: '2026-06-15',
     readTime: '8 min',
     tags: ['Voice AI', 'LLM', 'Production', 'talkr.ai'],
-    ogImage: 'https://victor-morel.com/og-image.jpg',
     content: `
       <h2>The Demo Problem</h2>
       <p>Voice AI demos are easy. You record a clean sentence, the LLM generates a perfect response, the TTS reads it back in 600ms. Impressive. The product demo kills it. Then you ship it.</p>
@@ -95,7 +93,6 @@ export const articles = [
     date: '2026-05-28',
     readTime: '7 min',
     tags: ['Vibe Coding', 'AI Tools', 'Product Engineering', 'Productivity'],
-    ogImage: 'https://victor-morel.com/og-image.jpg',
     content: `
       <h2>What Vibe Coding Actually Is</h2>
       <p>The term is polarizing but the phenomenon is real: using an LLM as your primary coding interface — describing what you want, reviewing what comes out, iterating — rather than writing every line yourself.</p>
@@ -135,7 +132,6 @@ export const articles = [
     date: '2026-04-10',
     readTime: '9 min',
     tags: ['Architecture', 'PHP', 'Redis', 'Scaling', 'Solo Founder'],
-    ogImage: 'https://victor-morel.com/og-image.jpg',
     content: `
       <h2>The Context</h2>
       <p><a href="https://yomimanga.com" target="_blank" rel="noopener">yomimanga</a> is a manga reading platform I built and run solo. At peak, it handles over 5 million requests per day. It doesn't have a devops team. It doesn't have a team at all.</p>
@@ -183,7 +179,6 @@ export const articles = [
     date: '2026-03-20',
     readTime: '6 min',
     tags: ['MCP', 'AI Agents', 'LLM', 'Developer Tools'],
-    ogImage: 'https://victor-morel.com/og-image.jpg',
     content: `
       <h2>The Problem MCP Solves</h2>
       <p>Before MCP, integrating an LLM with external tools was bespoke glue code. You'd write a custom integration for your database, another for your API, another for your search index. Every time you switched models — from GPT-4 to Claude, or from Claude 3 to Claude 4 — you might have to rewrite the integration layer.</p>
@@ -220,7 +215,6 @@ export const articles = [
     date: '2026-02-14',
     readTime: '7 min',
     tags: ['Product Engineering', 'Solo Founder', 'AI Tools', 'Indie Hacking'],
-    ogImage: 'https://victor-morel.com/og-image.jpg',
     content: `
       <h2>The Shift That Happened Quietly</h2>
       <p>In 2020, a solo founder could realistically own a small SaaS with a few thousand users. In 2026, a solo founder can own a platform serving millions. Not because the work got easier — it didn't — but because the leverage available to a single skilled person changed dramatically.</p>
@@ -256,7 +250,6 @@ export const articles = [
     date: '2026-07-08',
     readTime: '9 min',
     tags: ['React Native', 'Mobile', 'Performance', 'Android'],
-    ogImage: 'https://victor-morel.com/og-image.jpg',
     content: `
       <h2>The Problem With "Good Enough on Flagship"</h2>
       <p>When you test a React Native app on a recent iPhone or a Pixel flagship, it feels fast. Frames drop below 60fps occasionally, but it's acceptable. You ship. Then the reviews come in from users on Android devices with 3GB of RAM and a MediaTek chip — and they describe a completely different product: slow scrolling, input lag, animations that stutter or skip entirely.</p>
@@ -305,7 +298,6 @@ export const articles = [
     date: '2026-06-30',
     readTime: '10 min',
     tags: ['Computer Vision', 'OCR', 'Python', 'AI', 'manju'],
-    ogImage: 'https://victor-morel.com/og-image.jpg',
     content: `
       <h2>The Problem Space</h2>
       <p>Translating text inside images sounds simple. It isn't. A screenshot of a Japanese manga panel has: speech bubbles with varying shapes, sound effects rendered as part of the artwork, vertical text, handwritten-style fonts, and text overlapping visual elements. A European street photo has: multiple fonts, arbitrary rotations, partial occlusion, varying lighting, and text at multiple scales in a single frame.</p>
@@ -348,7 +340,6 @@ export const articles = [
     date: '2026-06-02',
     readTime: '8 min',
     tags: ['LLM', 'Prompt Engineering', 'AI', 'Production'],
-    ogImage: 'https://victor-morel.com/og-image.jpg',
     content: `
       <h2>The Demo vs. Production Gap</h2>
       <p>Prompt engineering tutorials show you prompts that work on the example. Production prompts need to work on the distribution — the full range of real user inputs, edge cases, adversarial inputs, and off-topic requests you'll encounter after you ship.</p>
@@ -391,7 +382,6 @@ export const articles = [
     date: '2026-05-15',
     readTime: '7 min',
     tags: ['PWA', 'React Native', 'Mobile', 'Architecture'],
-    ogImage: 'https://victor-morel.com/og-image.jpg',
     content: `
       <h2>Why This Decision Matters More Than People Think</h2>
       <p>The choice between PWA and native app isn't just technical — it determines your distribution model, your development velocity, and what your users can do with your product. Getting it wrong costs you 6-12 months of rebuild time.</p>
@@ -431,7 +421,6 @@ export const articles = [
     date: '2026-04-25',
     readTime: '8 min',
     tags: ['Web Performance', 'Core Web Vitals', 'SEO', 'Architecture'],
-    ogImage: 'https://victor-morel.com/og-image.jpg',
     content: `
       <h2>Why Core Web Vitals Matter at Scale</h2>
       <p>Google's Core Web Vitals (LCP, CLS, INP) are a direct ranking signal for search. On a platform like <a href="https://yomimanga.com" target="_blank" rel="noopener">yomimanga</a>, where organic search is the primary acquisition channel, a poor CWV score directly costs users and revenue. This is not abstract SEO theory — when we fixed LCP from 4.2s to 1.4s, organic traffic increased 23% over the following 6 weeks.</p>
@@ -477,7 +466,6 @@ export const articles = [
     date: '2026-03-05',
     readTime: '8 min',
     tags: ['Web3', 'UX', 'Crypto', 'Mobile'],
-    ogImage: 'https://victor-morel.com/og-image.jpg',
     content: `
       <h2>The Problem With "Not Your Keys, Not Your Coins"</h2>
       <p>Self-custody is the foundational promise of crypto: you control your assets, no intermediary can freeze them or lose them. This is genuinely valuable. It's also, for most users, genuinely terrifying — because with full control comes full responsibility.</p>

@@ -1,0 +1,15 @@
+{
+  "name": "Victor Morel — COO at PowerX",
+  "short_name": "Victor Morel",
+  "lang": "en",
+  "description": "Victor Morel, COO at PowerX in Paris. Co-founder and former CTO at Talkr.ai.",
+  "theme_color": "#f6f5f1",
+  "background_color": "#f6f5f1",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/",
+  "icons": [
+    { "src": "/pwa-icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
