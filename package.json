@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
+    "prebuild": "node scripts/discovery.mjs",
     "build": "react-router build",
     "preview": "wrangler dev --local",
     "deploy": "npm run build && wrangler deploy",

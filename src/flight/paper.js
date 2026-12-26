@@ -1,7 +1,8 @@
 import { CanvasTexture, RepeatWrapping } from 'three'
 
 // A repeatable pulp sample. Map it in sheet coordinates so it follows the folds.
-export function paperStock() {
+export async function paperStock(yieldTask, signal) {
+  if (signal.aborted) return
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 512
   const c = canvas.getContext('2d')
@@ -19,6 +20,10 @@ export function paperStock() {
   }
   c.putImageData(pixels, 0, 0)
   for (let i = 0; i < 20000; i++) {
+    if (i % 2500 === 0) {
+      await yieldTask()
+      if (signal.aborted) return
+    }
     const x = random() * 532 - 10,
       y = random() * 532 - 10,
       a = random() * Math.PI

@@ -35,7 +35,6 @@ html.flight::-webkit-scrollbar {
 body,
 h1,
 h2,
-h3,
 p,
 blockquote,
 dl,
@@ -75,8 +74,7 @@ svg {
   width: 1em;
   height: 1em;
 }
-.symbols,
-.sr {
+.symbols {
   position: absolute;
   overflow: hidden;
   clip-path: inset(50%);
@@ -158,12 +156,14 @@ nav a[aria-current]:after {
   color: #76756e;
   font-weight: 400;
 }
-.languages button {
+.languages a {
+  display: grid;
+  place-items: center;
   width: 38px;
   height: 44px;
   letter-spacing: 0.01em;
 }
-.languages button[aria-pressed='false'] {
+.languages a:not([aria-current]) {
   color: #66655f;
   font-weight: 400;
 }
@@ -183,6 +183,7 @@ nav a[aria-current]:after {
   stroke-width: 1.4;
 }
 .place time {
+  min-width: 5ch;
   font-variant-numeric: tabular-nums;
   color: #696864;
   font-weight: 400;
@@ -279,7 +280,6 @@ nav a[aria-current]:after {
 }
 h1,
 h2,
-h3,
 dt {
   font-weight: 600;
   letter-spacing: -0.071em;
@@ -306,7 +306,7 @@ h1 {
   font-weight: 600;
 }
 .role a svg,
-h3 a svg,
+#projets h2 a svg,
 .links a svg,
 .next svg {
   width: 0.78em;
@@ -379,8 +379,17 @@ dt span {
   width: fit-content;
 }
 .links {
-  gap: 1.6em;
+  gap: 0.8em 1.6em;
   flex-wrap: wrap;
+}
+.contact-links {
+  display: inline-flex;
+  gap: inherit;
+}
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  #contact .links {
+    column-gap: 1em;
+  }
 }
 dl > div {
   display: flex;
@@ -396,10 +405,10 @@ dd {
   font-size: clamp(16px, 1.4vw, 25px);
   letter-spacing: -0.02em;
 }
-h3 {
+#projets h2 {
   font-size: min(5vw, 8vh);
 }
-h3 svg {
+#projets h2 svg {
   display: inline-block;
 }
 #projets article + article {
@@ -417,7 +426,7 @@ h3 svg {
 }
 @media (hover: hover) {
   a:hover,
-  .languages button:hover {
+  .languages a:hover {
     color: #bd300e;
   }
   #rail a:hover:after {
@@ -433,7 +442,7 @@ h3 svg {
     color: white;
   }
   .role a:hover svg,
-  h3 a:hover svg,
+  #projets h2 a:hover svg,
   .links a:hover svg,
   .next:hover svg {
     transform: translate(12%, -12%);
@@ -574,7 +583,7 @@ h3 svg {
   .links {
     gap: 0.8em 1.25em;
   }
-  .links a:first-child {
+  .links > a:first-child {
     flex-basis: 100%;
     justify-content: flex-start;
   }
@@ -591,7 +600,7 @@ h3 svg {
   dt {
     font-size: min(16vw, 8.5svh);
   }
-  h3 {
+  #projets h2 {
     font-size: min(10vw, 5svh);
   }
   #projets article p {
@@ -665,7 +674,7 @@ h3 svg {
   #contact h2 {
     font-size: 8vw;
   }
-  h3 {
+  #projets h2 {
     font-size: 4vw;
   }
 }
@@ -779,7 +788,6 @@ main {
     position: absolute;
     height: 100svh;
   }
-  .languages,
   #toggle,
   #advance,
   .place {
@@ -788,10 +796,15 @@ main {
   nav {
     display: flex;
     font-size: 14px;
-    left: auto;
-    right: 0;
-    transform: none;
     gap: 2.5vw;
+  }
+  @media (max-width: 760px) {
+    nav {
+      top: 100%;
+      font-size: clamp(12px, 3.5vw, 15px);
+      white-space: nowrap;
+      background: var(--paper);
+    }
   }
 }
 
@@ -827,7 +840,7 @@ main {
 #mozilla h2 {
   letter-spacing: -0.067em;
 }
-#projets h3 {
+#projets h2 {
   letter-spacing: -0.058em;
 }
 #chiffres dt {

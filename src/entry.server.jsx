@@ -8,6 +8,5 @@ export default async function handleRequest(request, status, headers, context) {
   )
   headers.set('Content-Type', 'text/html; charset=utf-8')
   headers.set('Cache-Control', 'private, no-cache')
-  headers.append('Vary', 'Cookie')
   return new Response(stream, { headers, status })
 }

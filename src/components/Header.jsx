@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useOutletContext } from 'react-router'
+import { localized } from '../site'
+import { Link, useOutletContext } from 'react-router'
 
 export default function Header({ active }) {
-  const { lang, choose, fr } = useOutletContext()
+  const { path, fr } = useOutletContext()
   const [open, setOpen] = useState(false)
   const home = active !== undefined
   const links = home
@@ -13,10 +14,10 @@ export default function Header({ active }) {
         ['#contact', 'Contact'],
       ]
     : [
-        ['/', fr ? 'Accueil' : 'Home'],
-        ['/blog', 'Blog'],
-        ['/case/yomimanga', fr ? 'Étude de cas' : 'Case study'],
-        ['/#contact', 'Contact'],
+        [localized('/', fr), fr ? 'Accueil' : 'Home'],
+        [localized('/blog', fr), 'Blog'],
+        [localized('/about', fr), fr ? 'À propos' : 'About'],
+        [localized('/', fr) + '#contact', 'Contact'],
       ]
   useEffect(() => {
     if (!open) return
@@ -47,7 +48,7 @@ export default function Header({ active }) {
     <header className={open ? 'menu' : ''}>
       <a
         className="brand"
-        href={home ? '#victor' : '/'}
+        href={home ? '#victor' : localized('/', fr)}
         onClick={() => setOpen(false)}
         aria-label="Victor Morel"
       >
@@ -72,23 +73,25 @@ export default function Header({ active }) {
       </nav>
       <div className="tools">
         <div className="languages">
-          <button
+          <Link
+            to={localized(path, true)}
+            preventScrollReset
             lang="fr"
-            aria-label="Français"
-            aria-pressed={lang === 'fr'}
-            onClick={() => choose('fr')}
+            aria-label="FR · Français"
+            aria-current={fr ? 'page' : undefined}
           >
             FR
-          </button>
-          <span>/</span>
-          <button
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link
+            to={path}
+            preventScrollReset
             lang="en"
-            aria-label="English"
-            aria-pressed={lang === 'en'}
-            onClick={() => choose('en')}
+            aria-label="EN · English"
+            aria-current={!fr ? 'page' : undefined}
           >
             EN
-          </button>
+          </Link>
         </div>
         <button
           id="toggle"

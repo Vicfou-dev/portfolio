@@ -187,15 +187,16 @@ export function useFlight() {
     reduce.addEventListener('change', refresh, { signal })
     measure()
     import('./scene')
-      .then(({ startFlight }) => {
+      .then(async ({ startFlight }) => {
         if (signal.aborted) return
-        draw = startFlight(
+        draw = await startFlight(
           sky.querySelector('canvas'),
           chapters,
           reduce,
           signal,
           refresh,
         )
+        if (signal.aborted) return
         if (!draw) sky.classList.add('still')
         else sky.style.opacity = ''
         refresh()

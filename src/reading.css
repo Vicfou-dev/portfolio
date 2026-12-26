@@ -233,3 +233,46 @@
     margin-top: 2em;
   }
 }
+
+.profile .mast h1 {
+  font-size: min(10vw, 148px);
+  line-height: 0.88;
+}
+@media (min-width: 851px) {
+  .profile .mast p {
+    max-width: 43%;
+  }
+}
+.topic {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 9%;
+  padding: clamp(32px, 4.5vw, 70px) 0;
+  border-top: 1px solid #16161444;
+}
+.topic h2 {
+  font-size: clamp(30px, 3.1vw, 48px);
+  line-height: 1.06;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.topic .body-copy > :first-child {
+  margin-top: 0;
+}
+.topic .body-copy > :last-child {
+  margin-bottom: 0;
+}
+.topic ul {
+  padding-left: 1.15em;
+}
+@media (max-width: 850px) {
+  .profile .mast h1 {
+    font-size: min(18vw, 108px);
+  }
+  .topic {
+    display: block;
+  }
+  .topic h2 {
+    margin-bottom: 0.75em;
+  }
+}

@@ -1,3 +1,4 @@
+import { localized } from '../site'
 import { Link, useLoaderData, useOutletContext } from 'react-router'
 import { articles, getArticle } from '../data/articles'
 import { Reading, Byline, ArticleList } from '../components/Reading'
@@ -24,7 +25,7 @@ export default function Post() {
   return (
     <Reading>
       <div className="story">
-        <Link className="jump" to="/blog">
+        <Link className="jump" to={localized('/blog', fr)}>
           ← {fr ? 'Tous les articles' : 'All articles'}
         </Link>
         <h1 lang="en">{article.title}</h1>
@@ -32,7 +33,8 @@ export default function Post() {
           {article.description}
         </p>
         <div className="credits">
-          Victor Morel · <Byline article={article} />
+          <Link to={localized('/about', fr)}>Victor Morel</Link> ·{' '}
+          <Byline article={article} />
         </div>
         <article
           lang="en"

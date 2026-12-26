@@ -3,42 +3,15 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-  useLoaderData,
+  useLocation,
   useMatches,
   useRouteError,
-  useRouteLoaderData,
   isRouteErrorResponse,
 } from 'react-router'
-import { useState } from 'react'
+import { origin, locale, localized } from './site'
+import { image, structured } from './structured'
 import './index.css'
 import './reading.css'
-
-const origin = 'https://victor-morel.com'
-const image = origin + '/og-coo.jpg'
-const person = {
-  '@type': 'Person',
-  '@id': origin + '/#victor',
-  name: 'Victor Morel',
-  jobTitle: 'COO',
-  worksFor: {
-    '@type': 'Organization',
-    name: 'PowerX',
-    url: 'https://www.powerx.one',
-  },
-  homeLocation: { '@type': 'City', name: 'Paris' },
-  nationality: 'French',
-  url: origin + '/',
-  sameAs: [
-    'https://github.com/Vicfou-dev',
-    'https://www.linkedin.com/in/victor-morel-pro',
-  ],
-}
-
-export function loader({ request }) {
-  return /(?:^|;\s*)vm-lang=fr(?:;|$)/.test(request.headers.get('Cookie') || '')
-    ? 'fr'
-    : 'en'
-}
 
 function Artwork({ lang }) {
   const alt =
@@ -69,6 +42,19 @@ function Artwork({ lang }) {
         type="font/woff2"
         crossOrigin="anonymous"
       />
+      <link
+        rel="preload"
+        href="/dm-sans.woff2"
+        as="font"
+        type="font/woff2"
+        crossOrigin="anonymous"
+      />
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title="Victor Morel — Blog"
+        href="/rss.xml"
+      />
       <meta property="og:image" content={image} />
       <meta property="og:image:type" content="image/jpeg" />
       <meta property="og:image:width" content="1200" />
@@ -81,13 +67,17 @@ function Artwork({ lang }) {
   )
 }
 
-function Metadata({ lang, route }) {
+function Metadata({ lang, route, path }) {
   const fr = lang === 'fr'
-  const url = origin + route.pathname
   const article = route.data?.article
-  const isArticle = article || route.pathname === '/case/yomimanga'
+  // Posts have translated navigation but only one editorial language.
+  const url = origin + localized(path, fr && !article)
+  const isArticle = article || path === '/case/yomimanga'
   const [title, description] = article
-    ? [article.title + ' | Victor Morel', article.description]
+    ? [
+        article.title + (fr ? ' | Blog de Victor Morel' : ' | Victor Morel'),
+        (fr ? 'Article en anglais. ' : '') + article.description,
+      ]
     : (route.handle?.metadata(fr) ??
       (fr
         ? [
@@ -98,25 +88,24 @@ function Metadata({ lang, route }) {
             'Victor Morel — COO at PowerX · Paris',
             'Victor Morel, COO at PowerX in Paris. Co-founder and former CTO at Talkr.ai, a French voice AI startup.',
           ]))
-  const graph = [person]
-  if (isArticle)
-    graph.push({
-      '@type': 'Article',
-      url,
-      image,
-      headline: article?.title || title,
-      description,
-      datePublished: article?.date,
-      keywords: article?.tags,
-      inLanguage: article ? 'en' : lang,
-      author: { '@id': person['@id'] },
-    })
   return (
     <>
       <title>{title}</title>
       <meta name="description" content={description} />
       <meta name="author" content="Victor Morel" />
       <link rel="canonical" href={url} />
+      {!article && (
+        <>
+          <link rel="alternate" hrefLang="en" href={origin + path} />
+          <link
+            rel="alternate"
+            hrefLang="fr"
+            href={origin + localized(path, true)}
+          />
+          <link rel="alternate" hrefLang="x-default" href={origin + path} />
+        </>
+      )}
+      <meta property="og:locale" content={fr && !article ? 'fr_FR' : 'en_US'} />
       <meta property="og:site_name" content="Victor Morel — COO, PowerX" />
       <meta property="og:type" content={isArticle ? 'article' : 'website'} />
       <meta property="og:url" content={url} />
@@ -131,10 +120,7 @@ function Metadata({ lang, route }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@graph': graph,
-          }).replaceAll('<', '\\u003c'),
+          __html: structured({ path, fr, url, title, description, article }),
         }}
       />
     </>
@@ -142,28 +128,23 @@ function Metadata({ lang, route }) {
 }
 
 export default function Root() {
-  const initial = useLoaderData()
-  const [lang, setLang] = useState(initial)
   const route = useMatches().at(-1)
-  function choose(value) {
-    document.cookie =
-      'vm-lang=' + value + '; Path=/; Max-Age=31536000; SameSite=Lax'
-    setLang(value)
-  }
+  const context = locale(useLocation().pathname)
+  const { lang, path } = context
   return (
-    <html lang={lang} className={route.pathname === '/' ? 'flight' : 'reading'}>
+    <html lang={lang} className={path === '/' ? 'flight' : 'reading'}>
       <head>
         <meta charSet="utf-8" />
         <meta
           name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
-        <Metadata lang={lang} route={route} />
+        <Metadata lang={lang} route={route} path={path} />
         <Links />
       </head>
       <body>
-        <Outlet context={{ lang, choose, fr: lang === 'fr' }} />
-        {route.pathname !== '/' && <ScrollRestoration />}
+        <Outlet context={context} />
+        {path !== '/' && <ScrollRestoration />}
         <Scripts />
       </body>
     </html>
@@ -172,11 +153,15 @@ export default function Root() {
 
 export function ErrorBoundary() {
   const error = useRouteError()
-  const lang = useRouteLoaderData('root') || 'en'
+  const { lang, fr } = locale(useLocation().pathname)
   const title =
     isRouteErrorResponse(error) && error.status === 404
-      ? 'Page not found'
-      : 'Something went wrong'
+      ? fr
+        ? 'Page introuvable'
+        : 'Page not found'
+      : fr
+        ? 'Une erreur est survenue'
+        : 'Something went wrong'
   return (
     <html lang={lang} className="reading">
       <head>
@@ -195,13 +180,13 @@ export function ErrorBoundary() {
       <body>
         <main className="journal">
           <div className="mast error-page">
-            <h1 lang="en">{title}</h1>
+            <h1>{title}</h1>
             <div className="links">
-              <a className="jump" href="/">
+              <a className="jump" href={localized('/', fr)}>
                 Victor Morel
               </a>{' '}
               ·{' '}
-              <a className="jump" href="/blog">
+              <a className="jump" href={localized('/blog', fr)}>
                 Blog
               </a>
             </div>

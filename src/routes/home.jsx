@@ -1,3 +1,4 @@
+import { localized } from '../site'
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router'
 import Header from '../components/Header'
@@ -100,8 +101,7 @@ export default function Home() {
         <Chapter className="chapter" id="victor">
           <div className="name">
             <h1>
-              Victor
-              <br />
+              Victor <br />
               Morel
             </h1>
             <p className="role">
@@ -220,9 +220,12 @@ export default function Home() {
             </p>
           </div>
         </Chapter>
-        <Chapter className="chapter right" id="chiffres">
+        <Chapter
+          className="chapter right"
+          id="chiffres"
+          aria-label={fr ? 'En chiffres' : 'In numbers'}
+        >
           <div className="copy">
-            <h2 className="sr">{fr ? 'En chiffres' : 'In numbers'}</h2>
             <dl>
               <div>
                 <dt>
@@ -245,11 +248,14 @@ export default function Home() {
             </dl>
           </div>
         </Chapter>
-        <Chapter className="chapter right" id="projets">
+        <Chapter
+          className="chapter right"
+          id="projets"
+          aria-label={fr ? 'Autres projets' : 'Other projects'}
+        >
           <div className="copy">
-            <h2 className="sr">{fr ? 'Autres projets' : 'Other projects'}</h2>
             <article>
-              <h3>Cadence</h3>
+              <h2>Cadence</h2>
               <p>
                 {fr
                   ? 'Coaching par IA sur iOS et Android.'
@@ -257,7 +263,7 @@ export default function Home() {
               </p>
             </article>
             <article>
-              <h3>Yunaza</h3>
+              <h2>Yunaza</h2>
               <p>
                 {fr
                   ? 'Une application d’IA pour mieux se connaître et comprendre ses relations. Bientôt disponible.'
@@ -265,14 +271,14 @@ export default function Home() {
               </p>
             </article>
             <article>
-              <h3>
+              <h2>
                 <a href="https://manju.pro" target="_blank" rel="noopener">
                   manju.pro
                   <svg aria-hidden="true">
                     <use href="#arrow" />
                   </svg>
                 </a>
-              </h3>
+              </h2>
               <p>
                 {fr
                   ? 'Traduction en temps réel directement dans les images.'
@@ -301,22 +307,30 @@ export default function Home() {
                   <use href="#arrow" />
                 </svg>
               </a>
-              <a href="/blog">
-                Blog
-                <svg aria-hidden="true">
-                  <use href="#arrow" />
-                </svg>
-              </a>
-              <a
-                href="https://www.linkedin.com/in/victor-morel-pro"
-                target="_blank"
-                rel="noopener"
-              >
-                LinkedIn
-                <svg aria-hidden="true">
-                  <use href="#arrow" />
-                </svg>
-              </a>
+              <span className="contact-links">
+                <a href={localized('/about', fr)}>
+                  {fr ? 'À propos' : 'About'}
+                  <svg aria-hidden="true">
+                    <use href="#arrow" />
+                  </svg>
+                </a>
+                <a href={localized('/blog', fr)}>
+                  Blog
+                  <svg aria-hidden="true">
+                    <use href="#arrow" />
+                  </svg>
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/victor-morel-pro"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  LinkedIn
+                  <svg aria-hidden="true">
+                    <use href="#arrow" />
+                  </svg>
+                </a>
+              </span>
             </div>
           </div>
         </Chapter>

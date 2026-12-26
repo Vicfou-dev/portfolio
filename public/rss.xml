@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Victor Morel — Blog</title>
+    <link>https://victor-morel.com/blog</link>
+    <atom:link href="https://victor-morel.com/rss.xml" rel="self" type="application/rss+xml" />
+    <description>Notes on building products, voice AI and scaling software.</description>
+    <language>en</language>
+    <item>
+      <title>Goals, Not Prompts: What Building a Long-Running Agent for a Client Taught Me</title>
+      <link>https://victor-morel.com/blog/goal-engine-client-case-study</link>
+      <guid>https://victor-morel.com/blog/goal-engine-client-case-study</guid>
+      <pubDate>Wed, 26 Aug 2026 00:00:00 GMT</pubDate>
+      <description>A client needed software that follows someone toward an objective for months, not a chatbot that answers for ninety seconds. Here is what that changed in the architecture — and the four decisions I would defend again.</description>
+    </item>
+    <item>
+      <title>React Native Performance at Scale: How I Got opus to 60fps on Low-End Devices</title>
+      <link>https://victor-morel.com/blog/react-native-performance-optimization</link>
+      <guid>https://victor-morel.com/blog/react-native-performance-optimization</guid>
+      <pubDate>Wed, 08 Jul 2026 00:00:00 GMT</pubDate>
+      <description>The concrete optimizations that took opus from janky to silky-smooth on sub-$200 Android devices — FlatList tuning, JS thread management, Hermes, and the things that actually move the needle.</description>
+    </item>
+    <item>
+      <title>Building a Real-Time OCR Pipeline in Production: Inside manju's Architecture</title>
+      <link>https://victor-morel.com/blog/computer-vision-ocr-pipeline-production</link>
+      <guid>https://victor-morel.com/blog/computer-vision-ocr-pipeline-production</guid>
+      <pubDate>Tue, 30 Jun 2026 00:00:00 GMT</pubDate>
+      <description>How I built manju's real-time image text extraction and translation system — the technical decisions behind the OCR pipeline, model selection, latency optimization, and handling text in complex image layouts.</description>
+    </item>
+    <item>
+      <title>Voice AI in Production: What 7 Years Building talkr.ai Taught Me</title>
+      <link>https://victor-morel.com/blog/voice-ai-production-lessons</link>
+      <guid>https://victor-morel.com/blog/voice-ai-production-lessons</guid>
+      <pubDate>Mon, 15 Jun 2026 00:00:00 GMT</pubDate>
+      <description>Real lessons from 7 years building and scaling a voice AI platform in production — context windows, latency, edge cases, and why most voice demos fail in the real world.</description>
+    </item>
+    <item>
+      <title>Prompt Engineering in Production: What Actually Works (From Someone Who's Been Doing It Since GPT-3)</title>
+      <link>https://victor-morel.com/blog/prompt-engineering-production-llm</link>
+      <guid>https://victor-morel.com/blog/prompt-engineering-production-llm</guid>
+      <pubDate>Tue, 02 Jun 2026 00:00:00 GMT</pubDate>
+      <description>Real techniques that move the needle in production LLM systems — structured outputs, chain-of-thought routing, few-shot selection, and why most prompt engineering advice is optimized for demos, not production.</description>
+    </item>
+    <item>
+      <title>Vibe Coding Is Real — Here's What Actually Works (and What Doesn't)</title>
+      <link>https://victor-morel.com/blog/vibe-coding-what-actually-works</link>
+      <guid>https://victor-morel.com/blog/vibe-coding-what-actually-works</guid>
+      <pubDate>Thu, 28 May 2026 00:00:00 GMT</pubDate>
+      <description>I've been building production products with AI coding tools for over a year. Here's the honest breakdown of what vibe coding changes, what it doesn't, and how I actually use it.</description>
+    </item>
+    <item>
+      <title>PWA vs. Native in 2026: When to Build Each (and When You're Making a Costly Mistake)</title>
+      <link>https://victor-morel.com/blog/pwa-vs-native-2026</link>
+      <guid>https://victor-morel.com/blog/pwa-vs-native-2026</guid>
+      <pubDate>Fri, 15 May 2026 00:00:00 GMT</pubDate>
+      <description>After building both PWAs and native apps in production, here's the honest framework for choosing between them — capabilities, distribution, performance, and the cases where the conventional wisdom is wrong.</description>
+    </item>
+    <item>
+      <title>Core Web Vitals on a 5M-Request/Day Site: What Actually Moves the Score</title>
+      <link>https://victor-morel.com/blog/core-web-vitals-high-traffic</link>
+      <guid>https://victor-morel.com/blog/core-web-vitals-high-traffic</guid>
+      <pubDate>Sat, 25 Apr 2026 00:00:00 GMT</pubDate>
+      <description>The specific optimizations that took yomimanga from a failing Core Web Vitals score to green across LCP, CLS, and INP — and why most performance guides miss the techniques that matter most at real scale.</description>
+    </item>
+    <item>
+      <title>How I Handle 5M+ Daily Requests on a Solo-Built Platform</title>
+      <link>https://victor-morel.com/blog/scaling-solo-5m-daily-requests</link>
+      <guid>https://victor-morel.com/blog/scaling-solo-5m-daily-requests</guid>
+      <pubDate>Fri, 10 Apr 2026 00:00:00 GMT</pubDate>
+      <description>The actual architecture behind yomimanga — how a solo founder built and scaled a manga platform to 5M+ daily requests without a devops team, and the decisions that made it possible.</description>
+    </item>
+    <item>
+      <title>MCP: Why the Model Context Protocol Is the Biggest Shift in AI Development</title>
+      <link>https://victor-morel.com/blog/mcp-ai-agents-revolution</link>
+      <guid>https://victor-morel.com/blog/mcp-ai-agents-revolution</guid>
+      <pubDate>Fri, 20 Mar 2026 00:00:00 GMT</pubDate>
+      <description>MCP (Model Context Protocol) quietly changed how AI agents are built. Here's what it is, why it matters more than most people realize, and how it changes the way I build AI products.</description>
+    </item>
+    <item>
+      <title>Self-Custodial Wallets in 2026: The UX Challenges Nobody in Web3 Talks About</title>
+      <link>https://victor-morel.com/blog/web3-ux-self-custodial-wallets</link>
+      <guid>https://victor-morel.com/blog/web3-ux-self-custodial-wallets</guid>
+      <pubDate>Thu, 05 Mar 2026 00:00:00 GMT</pubDate>
+      <description>Building powerx revealed every unsolved UX problem in self-custodial crypto wallets. Here's the honest breakdown of what makes Web3 wallet UX hard, what we built to fix it, and what the industry still gets wrong.</description>
+    </item>
+    <item>
+      <title>Product Engineering in 2026: The Case for Building Alone (and Building More)</title>
+      <link>https://victor-morel.com/blog/product-engineering-2026</link>
+      <guid>https://victor-morel.com/blog/product-engineering-2026</guid>
+      <pubDate>Sat, 14 Feb 2026 00:00:00 GMT</pubDate>
+      <description>The solo founder / product engineer model has fundamentally changed. AI tools, global infrastructure, and distribution channels mean one person can do what a team of ten did in 2020. Here's what that looks like in practice.</description>
+    </item>
+  </channel>
+</rss>

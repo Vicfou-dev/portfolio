@@ -1,3 +1,4 @@
+import { localized } from '../site'
 import { Link, useOutletContext } from 'react-router'
 import Header from './Header'
 
@@ -9,8 +10,10 @@ export function Reading({ children }) {
       <main className="journal">
         {children}
         <div className="signature">
-          <a href="/">Victor Morel · COO, PowerX</a>
-          <a href="/#contact">{fr ? 'Me contacter' : 'Get in touch'} ↗</a>
+          <a href={localized('/about', fr)}>Victor Morel · COO, PowerX</a>
+          <a href={localized('/', fr) + '#contact'}>
+            {fr ? 'Me contacter' : 'Get in touch'} ↗
+          </a>
         </div>
       </main>
     </>
@@ -32,10 +35,11 @@ export function Byline({ article }) {
 }
 
 export function ArticleList({ items }) {
+  const { fr } = useOutletContext()
   return (
     <div className="articles">
       {items.map((a) => (
-        <Link key={a.slug} to={'/blog/' + a.slug}>
+        <Link key={a.slug} to={localized('/blog/' + a.slug, fr)}>
           <Byline article={a} />
           <div lang="en">
             <h2>{a.title}</h2>
