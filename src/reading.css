@@ -1,5 +1,9 @@
 .reading header {
-  position: relative;
+  position: sticky;
+  z-index: 5;
+  background: var(--paper);
+  box-shadow: 0 -5vh 0 0 var(--paper);
+
   right: auto;
   width: calc(100% - var(--in) * 2);
 }

@@ -706,7 +706,7 @@ main {
   opacity: 0;
   pointer-events: none;
 }
-.staged .current .stage {
+.staged .current .readable {
   pointer-events: auto;
 }
 .chapter:focus {
@@ -874,5 +874,216 @@ nav a:focus-visible:after {
 @keyframes still-ready {
   from {
     opacity: 0;
+  }
+}
+
+/* Folded corner of the WhatsApp link */
+.whatsapp,
+.links a.whatsapp {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.whatsapp svg,
+.links a.whatsapp svg {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  transition: transform 0.2s;
+}
+.tools .whatsapp {
+  margin-right: clamp(14px, 2.5vw, 52px);
+  min-width: 135px;
+}
+@media (hover: hover) {
+  .whatsapp:hover svg,
+  .links .whatsapp:hover svg {
+    transform: translateY(-2px);
+  }
+}
+header {
+  top: max(calc(var(--edge) - 7px), env(safe-area-inset-top));
+}
+footer {
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+}
+
+#contact .links {
+  margin-top: 1em;
+  align-items: center;
+  gap: 0.65em 1.15em;
+}
+#contact .contact-links {
+  flex-basis: 100%;
+}
+.email-copy {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.email-copy button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 38px;
+  height: 40px;
+}
+.email-copy button > svg {
+  width: 19px;
+  height: 19px;
+}
+.email-copy button span:not(:empty) {
+  position: absolute;
+  right: 0;
+  bottom: 92%;
+  white-space: nowrap;
+  background: var(--ink);
+  color: white;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) and (max-width: 1150px) {
+  nav {
+    left: 40%;
+    gap: 2vw;
+    font-size: 14px;
+  }
+  .tools .whatsapp {
+    min-width: 115px;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .tools .whatsapp {
+    margin-right: 0;
+    min-width: 118px;
+    gap: 8px;
+    font-size: 15px;
+  }
+  .tools {
+    gap: clamp(7px, 3.2vw, 20px);
+  }
+  .tools .whatsapp svg {
+    width: 36px;
+    height: 36px;
+  }
+  .links a.whatsapp {
+    flex-basis: auto;
+  }
+  #contact .links {
+    gap: 0.35em 1em;
+    margin-top: 0.7em;
+  }
+  #contact .email-copy {
+    order: 3;
+  }
+  body:has(#contact.current) #sky.still {
+    transform: translateY(13svh);
+  }
+  #contact .contact-links {
+    flex-basis: auto;
+  }
+  #contact .contact-links a {
+    flex-basis: auto;
+  }
+  #contact .contact-links svg {
+    display: none;
+  }
+  .reading header {
+    top: env(safe-area-inset-top);
+    padding-top: 12px;
+    height: 60px;
+  }
+  .chapter {
+    padding-top: max(14svh, calc(env(safe-area-inset-top) + 62px));
+  }
+}
+@media (max-width: 380px) {
+  .tools .whatsapp {
+    min-width: 108px;
+  }
+  .languages a {
+    width: 30px;
+  }
+  #contact .links {
+    font-size: 14px;
+  }
+}
+@media (scripting: none) {
+  .email-copy button {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp svg,
+  .links .whatsapp svg {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* Keep the sound control independent of the chapter and the clock widths. */
+#sound {
+  display: inline-flex;
+  min-width: 46px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  letter-spacing: -0.025em;
+  color: #474640;
+}
+#sound svg {
+  width: 28px;
+  height: 22px;
+}
+#sound[aria-pressed='true'] svg {
+  color: #c43511;
+}
+@media (min-width: 560px) {
+  #sound {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 559px) {
+  #sound {
+    gap: 6px;
+    font-size: 12px;
+  }
+  #sound svg {
+    width: 23px;
+  }
+  #advance[href='#victor'] + #sound span {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  footer .place time {
+    display: none;
+  }
+  footer .place {
+    gap: 4px;
+  }
+}
+@media (scripting: none) {
+  #sound {
+    display: none;
+  }
+}
+
+/* Extra travel belongs to the anchors, never to the fixed text layers. */
+.flight .chapter:not(:last-child) {
+  margin-bottom: 25svh;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  .flight .chapter:not(:last-child) {
+    margin-bottom: 16svh;
   }
 }

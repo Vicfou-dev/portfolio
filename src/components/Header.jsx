@@ -1,3 +1,4 @@
+import { WhatsApp } from './Contact'
 import { useEffect, useState } from 'react'
 import { localized } from '../site'
 import { Link, useOutletContext } from 'react-router'
@@ -72,6 +73,7 @@ export default function Header({ active }) {
         ))}
       </nav>
       <div className="tools">
+        <WhatsApp onClick={() => setOpen(false)} />
         <div className="languages">
           <Link
             to={localized(path, true)}

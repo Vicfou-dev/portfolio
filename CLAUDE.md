@@ -8,7 +8,7 @@ Use Node 22.12+ or 24 and npm. Keep work on this site in the coo-site checkout. 
 - `npm run dev` starts React Router with Vite on port 5174.
 - `npm run build` generates the browser assets in `build/client` and the SSR entry in `build/server`.
 - `npm run preview` runs that build with Wrangler locally. Rebuild after changes.
-- There is no configured test runner. Check the production preview at 390 and 1440 px in both languages, including navigation, direct links, reduced motion and the still image with WebGL disabled.
+- Check the production preview at 390 and 1440 px in both languages, including navigation, direct links, reduced motion and the still image with WebGL disabled.
 
 ## Routes and rendering
 
@@ -36,4 +36,17 @@ The introductory flight leads directly to PowerX, followed by Talkr.ai, EDF, Nav
 - `src/flight/scene.js` owns one camera, the folded geometry, shaders, flight paths and terrain. Camera poses use chapter IDs. Mobile limits resolution, frame rate and geometry. Reduced motion uses fixed frames.
 - `src/index.css` defines the paper, ink and vermilion palette, local DM Sans faces and responsive flight layout. Reading pages use `src/reading.css`.
 - `public/` contains the 1200 × 630 sharing image, icons, web manifest, still frames, fonts and license files. Retain the DM Sans and Three.js licenses.
-- `maquette-coo/` is a standalone file preview with a classic bundled script. Keep it separate from the production imports and asset directory.
+
+### Paper and air
+
+The home control stores consent under `vm-air`. Wait for a user gesture even on return visits. Load `src/flight/sound.js` and its procedural AudioWorklet `public/paper-air.js` only on activation. Use the existing flight clock for control signals. Keep movement cues off under reduced motion and suspend ambience while hidden. Reading pages have no ambient audio.
+
+After `npm run build`, run `npm run preview -- --ip 127.0.0.1 --port 8942`. Run `npm run test:sound` and `npm run test:contact` against this local preview with Chrome. With WebGL, `npm run sound:render` drives the built scene and synthesizer offline. Its stereo WAV and chapter timings stay in `.wrangler/son/`.
+
+### Fast travel
+
+Keep scroll native. Chapter margins add travel independently of fixed text layers. The rail and menu track the native destination. `src/flight/motion.js` integrates displayed progress in chapters per second and blends nonadjacent shots via a common flock formation. Change the underlying shot only at full formation. Keep reduced motion immediate. Run `npm run test:flight` to check timing and reversals.
+
+### Contact
+
+The Worker only runs React Router SSR. `src/components/Contact.jsx` renders localized WhatsApp links for the header, contact panel and About. Keep them ordinary links that work without JS and open a new tab. Keep the number out of visible copy, metadata, JSON-LD and llms.txt. Contact tests must not open external links.

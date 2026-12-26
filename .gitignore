@@ -5,3 +5,6 @@ build
 dev-dist
 .react-router
 .wrangler/
+.dev.vars*
+.env
+.env.*

@@ -1,7 +1,9 @@
+import { WhatsApp, Email } from '../components/Contact'
 import { localized } from '../site'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router'
 import Header from '../components/Header'
+import SoundSwitch from '../flight/SoundSwitch'
 import { useFlight } from '../flight/useFlight'
 
 function Chapter({ children, ...props }) {
@@ -40,7 +42,8 @@ function Paris() {
 
 export default function Home() {
   const { fr } = useOutletContext()
-  const active = useFlight()
+  const sound = useRef({ engine: null, progress: 0 }).current
+  const active = useFlight(sound)
   const rail = [
     ['victor', 'Victor Morel'],
     ['powerx', 'PowerX'],
@@ -301,12 +304,8 @@ export default function Home() {
                 : 'I still work on reverse engineering and extreme optimization.'}
             </p>
             <div className="links">
-              <a href="mailto:victormorel.pro@gmail.com">
-                victormorel.pro@gmail.com
-                <svg aria-hidden="true">
-                  <use href="#arrow" />
-                </svg>
-              </a>
+              <WhatsApp />
+              <Email fr={fr} />
               <span className="contact-links">
                 <a href={localized('/about', fr)}>
                   {fr ? 'À propos' : 'About'}
@@ -355,6 +354,7 @@ export default function Home() {
           </span>
           <span>{cue}</span>
         </a>
+        <SoundSwitch sound={sound} fr={fr} />
         <Paris />
       </footer>
     </>

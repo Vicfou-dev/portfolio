@@ -8,8 +8,12 @@
     "prebuild": "node scripts/discovery.mjs",
     "build": "react-router build",
     "preview": "wrangler dev --local",
+    "test:sound": "node tests/sound.mjs",
+    "sound:render": "node tests/sound-render.mjs",
+    "test:contact": "node tests/contact.mjs",
     "deploy": "npm run build && wrangler deploy",
-    "typegen": "wrangler types"
+    "typegen": "wrangler types",
+    "test:flight": "node --test tests/flight.test.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -19,6 +23,7 @@
   },
   "devDependencies": {
     "@react-router/dev": "7.18.1",
+    "playwright": "^1.66.1",
     "vite": "^8.0.9",
     "wrangler": "^4.110.0"
   }

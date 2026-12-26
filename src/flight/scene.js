@@ -3,9 +3,17 @@ import * as T from 'three'
 
 // Yield between startup passes. Never schedule work inside the flight loop.
 const yieldTask = () =>
-  globalThis.scheduler?.yield?.() ?? new Promise((resolve) => setTimeout(resolve, 0))
+  globalThis.scheduler?.yield?.() ??
+  new Promise((resolve) => setTimeout(resolve, 0))
 
-export async function startFlight(canvas, chapters, reduce, signal, refresh) {
+export async function startFlight(
+  canvas,
+  chapters,
+  reduce,
+  signal,
+  refresh,
+  sound,
+) {
   const portrait = matchMedia(
     '(max-aspect-ratio:1/1), (max-width:760px) and (min-height:601px)',
   )
@@ -845,6 +853,14 @@ export async function startFlight(canvas, chapters, reduce, signal, refresh) {
     mobileBank,
     mobileBank,
   ]
+  // Preserve the order of the closest followers as the flight narrows.
+  const escort = [
+    [-0.31, 0.105, 0.035],
+    [-0.174, 0.185, 0.041],
+    [-0.433, 0.21, 0.024],
+    [-0.312, 0.274, 0.029],
+    [-0.428, 0.348, 0.019],
+  ]
   const direction = new T.Euler()
   const lightAngles = [
     -0.46, 0.78, -0.82, 0.57, -0.74, 0.38, -0.66, 0.87, -0.53, 0.46, -0.48,
@@ -858,7 +874,7 @@ export async function startFlight(canvas, chapters, reduce, signal, refresh) {
   const near = (id) => Number(id === 'powerx' || (small && id in closeUps))
   const trailWeight = (id) =>
     id === 'victor' ? 0.66 : id === 'projets' ? 0.8 : 1
-  function render(now, progress) {
+  function render(now, progress, flight) {
     if (!good) return
     const still = reduce.matches
     const time = still ? 0 : now * 0.001
@@ -885,20 +901,24 @@ export async function startFlight(canvas, chapters, reduce, signal, refresh) {
     const fold = ease(elapsed, 0.06, 1.47)
     const launch = ease(elapsed, 0.83, 2.41)
     const rising = Math.sin(launch * Math.PI)
-    const at = still ? Math.round(progress) : progress
+    // Only the departure and arrival shots feed this shot. Swap between
+    // them when the entire view is expressed in formation coordinates.
+    const direct = flight?.weight || 0
+    const glide = direct ? Math.sin(flight.age * 2.1 - 0.8) : 0
+    const at = still ? Math.round(progress) : (flight?.base ?? progress)
     const index = Math.min(chapters.length - 2, Math.floor(at)),
       k = chapters[index].id,
       next = chapters[index + 1].id
     // Keep the wings clear of the copy during its fade, without a
     // stationary interval on either side of a chapter boundary.
-    const phase = smooth(at - index)
+    const phase = smooth(clamp((at - index - 0.105) / 0.79))
     const t = mix(phase, smooth(phase), 0.86)
     const interp = (a, b) => mix(a, b, t)
     const arc = Math.sin(t * Math.PI)
-    const mid = arc ** 2
+    const mid = arc ** 2 * (1 - direct)
     const [az, el, roll, dolly, mx, my] = moves[index]
     const aim = flybys[index]
-    const distance = interp(shots[k][8], shots[next][8])
+    const distance = mix(interp(shots[k][8], shots[next][8]), 10, direct)
     const H = 0.59243 * distance,
       W = (H * width) / height,
       S = Math.min(W, H * (small ? 0.493 : 1.63))
@@ -915,8 +935,11 @@ export async function startFlight(canvas, chapters, reduce, signal, refresh) {
     )
     camera.quaternion.setFromEuler(direction)
     camera.position.set(0, 0, cameraDistance).applyQuaternion(camera.quaternion)
-    const lightAngle =
-      interp(lightAngles[index], lightAngles[index + 1]) + 0.53 * arc
+    const lightAngle = mix(
+      interp(lightAngles[index], lightAngles[index + 1]) + 0.53 * arc,
+      -0.2 + 0.58 * glide,
+      direct,
+    )
     sun
       .set(
         Math.sin(lightAngle),
@@ -931,6 +954,7 @@ export async function startFlight(canvas, chapters, reduce, signal, refresh) {
     const proximity = interp(near(k), near(next))
     // Vary the interval between strokes and spend most of the flight gliding.
     // The wing tips and fuselage lag the downstroke by different amounts.
+    const acoustics = !still && sound?.engine
     const formationLag = arc * Math.cos(Math.PI * t * 0.45)
     for (let i = 0; i < flock.length; i++) {
       const bird = flock[i]
@@ -941,7 +965,10 @@ export async function startFlight(canvas, chapters, reduce, signal, refresh) {
       const f = t - gap * formationLag
       const sz = mix(a[2], b[2], f)
       const arrival = i ? ease(elapsed, 1.28 + i * 0.052, 2.02 + i * 0.048) : 1
-      bird.visible = sz > 0.00035 && arrival > 0 && (!small || i < 10)
+      bird.visible =
+        (sz > 0.00035 || (direct > 0 && i <= 5)) &&
+        arrival > 0 &&
+        (!small || i < 10)
       if (!bird.visible) continue
       const clock = time - (i ? 0.16 + 0.029 * i : 0)
       const drift = still
@@ -1010,7 +1037,7 @@ export async function startFlight(canvas, chapters, reduce, signal, refresh) {
           1 +
           (0.136 * Math.sin(seed) + 0.065 * drift) *
             (1 - 0.82 * Math.max(proximity, mid))
-        if (scale < S * 0.00035) {
+        if (!direct && scale < S * 0.00035) {
           bird.visible = false
           continue
         }
@@ -1055,6 +1082,32 @@ export async function startFlight(canvas, chapters, reduce, signal, refresh) {
           contact.material.uniforms.closeFold.value = ease(fold, 0.05, 0.56)
         }
       }
+      if (direct) {
+        const leadX = 0.551 + 0.053 * glide,
+          leadY = 0.457 - 0.018 * glide
+        if (i) {
+          const slot = escort[i - 1]
+          if (slot) {
+            const gather = ease(direct, 0.08, 0.98)
+            x = mix(x, leadX + slot[0], gather)
+            y = mix(y, leadY + slot[1] * (small ? 1 : 1.09), gather)
+            z = mix(z, -0.15 - 0.068 * i, gather)
+            scale = mix(scale, S * slot[2] * (small ? 1 : 0.63), direct)
+          } else {
+            scale *= 1 - ease(direct, 0, 0.63)
+          }
+          if (scale < S * 0.00035) {
+            bird.visible = false
+            continue
+          }
+        } else {
+          x = mix(x, leadX, direct)
+          y = mix(y, leadY, direct)
+          scale = mix(scale, S * (small ? 0.189 : 0.117), direct)
+        }
+      }
+      if (acoustics && i < 6)
+        acoustics.bird(i, x, phase, power, scale / S, elapsed)
       point.set(
         (x - 0.5) * W * (1 - z),
         (0.5 - y + bob - 0.012 * stroke) * H * (1 - z),
@@ -1076,15 +1129,25 @@ export async function startFlight(canvas, chapters, reduce, signal, refresh) {
       } else {
         bird.quaternion.premultiply(camera.quaternion)
       }
+      if (direct) {
+        direction.set(
+          -0.89 + 0.27 * glide + 0.12 * Math.sin(seed) + rollAdjust,
+          0.2 + 0.16 * glide,
+          0.44 + 0.205 * glide + 0.072 * drift,
+          'ZYX',
+        )
+        pivot.setFromEuler(direction).premultiply(camera.quaternion)
+        bird.quaternion.slerp(pivot, direct)
+      }
       const u = bird.material.uniforms
       u.fold.value = i ? 1 : fold
       u.flex.value =
-        mix(mix(a[6], b[6], f), -0.075, mid) +
+        mix(mix(mix(a[6], b[6], f), -0.075, mid), -0.12, direct) +
         stroke * (i ? 1 : 0.82) +
         (i ? 0 : rising * (0.04 + 0.16 * Math.sin(launch * 6.28)))
-      u.bend.value = follow + 0.04 * drift + 0.125 * arc
+      u.bend.value = follow + 0.04 * drift + 0.125 * mix(arc, 1, direct)
       u.trim.value = rollAdjust + px * 0.029
-      u.fan.value = mix(a[7], b[7], f) - 0.18 * stroke
+      u.fan.value = mix(mix(a[7], b[7], f), 0, direct) - 0.18 * stroke
       u.haze.value = i
         ? mix(0.99, clamp(0.048 - z * 0.62 + 0.065 * Math.sin(seed)), arrival)
         : 0
@@ -1099,8 +1162,11 @@ export async function startFlight(canvas, chapters, reduce, signal, refresh) {
     )
     trail.size.value.set(W * 1.42, -H * 1.42, -distance * 0.42)
     trail.strength.value =
-      interp(trailWeight(k), trailWeight(next)) * ease(elapsed, 1.25, 2.31)
-    const show = (id) => interp(Number(k === id), Number(next === id))
+      interp(trailWeight(k), trailWeight(next)) *
+      ease(elapsed, 1.25, 2.31) *
+      (1 - direct)
+    const show = (id) =>
+      (1 - direct) * interp(Number(k === id), Number(next === id))
     const uniforms = sheet.material.uniforms
     sheet.visible = show('talkr') + show('naval') + show('ces') > 0
     if (sheet.visible) {
@@ -1174,7 +1240,7 @@ export async function startFlight(canvas, chapters, reduce, signal, refresh) {
     ready = good
     refresh()
   }
-  function draw(now, progress, moving, changed) {
+  function draw(now, progress, moving, changed, flight) {
     if (!good || !ready) return false
     const dt = now - lastFrame
     if (reduce.matches) dx = dy = px = py = 0
@@ -1199,7 +1265,7 @@ export async function startFlight(canvas, chapters, reduce, signal, refresh) {
       resolution()
       resizePending = false
     }
-    if (!reduce.matches || changed || resize) render(now, progress)
+    if (!reduce.matches || changed || resize) render(now, progress, flight)
     lastFrame = now
     return good && (!reduce.matches || resizePending || pending !== quality)
   }
