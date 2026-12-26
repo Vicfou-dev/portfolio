@@ -1,7 +1,11 @@
 import { paperStock, vertexShader, fragmentShader } from './paper'
 import * as T from 'three'
 
-export function startFlight(canvas, chapters, reduce, signal, refresh) {
+// Yield between startup passes. Never schedule work inside the flight loop.
+const yieldTask = () =>
+  globalThis.scheduler?.yield?.() ?? new Promise((resolve) => setTimeout(resolve, 0))
+
+export async function startFlight(canvas, chapters, reduce, signal, refresh) {
   const portrait = matchMedia(
     '(max-aspect-ratio:1/1), (max-width:760px) and (min-height:601px)',
   )
@@ -150,13 +154,15 @@ export function startFlight(canvas, chapters, reduce, signal, refresh) {
     lastFrame = 0
   const sun = new T.Vector3()
   let stock, contact
-  function init() {
+  async function init() {
     const gl = canvas.getContext('webgl2', {
       alpha: true,
       antialias: true,
       premultipliedAlpha: true,
     })
     if (!gl) return
+    await yieldTask()
+    if (signal.aborted) return
     renderer = new T.WebGLRenderer({
       canvas,
       context: gl,
@@ -175,12 +181,24 @@ export function startFlight(canvas, chapters, reduce, signal, refresh) {
         context.getShaderInfoLog(fragment),
       )
     }
+    await yieldTask()
+    stock = await paperStock(yieldTask, signal)
+    if (signal.aborted) {
+      renderer.dispose()
+      return
+    }
+    renderer.initTexture(stock)
+    await yieldTask()
+    if (signal.aborted) {
+      stock.dispose()
+      renderer.dispose()
+      return
+    }
     scene = new T.Scene()
     camera = new T.PerspectiveCamera(33, 1, 0.1, 110)
     air = new T.Group()
     scene.add(air)
     const geo = paper()
-    stock = paperStock()
     for (let i = 0; i <= 14; i++) {
       const uniforms = {
         lead: { value: i === 0 ? 1 : 0 },
@@ -1185,7 +1203,7 @@ export function startFlight(canvas, chapters, reduce, signal, refresh) {
     lastFrame = now
     return good && (!reduce.matches || resizePending || pending !== quality)
   }
-  init()
+  await init()
   if (!good) return
   addEventListener('resize', measure, { signal })
   addEventListener(
@@ -1213,7 +1231,11 @@ export function startFlight(canvas, chapters, reduce, signal, refresh) {
     },
     { once: true },
   )
+  await yieldTask()
+  if (signal.aborted) return
   measure()
+  await yieldTask()
+  if (signal.aborted) return
   warmup()
   return good ? draw : undefined
 }
