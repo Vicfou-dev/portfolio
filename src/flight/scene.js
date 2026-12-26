@@ -1,15 +1,13 @@
 import { paperStock, vertexShader, fragmentShader } from './paper'
 import * as T from 'three'
 
-export function startFlight(canvas, chapters, reduce, signal) {
+export function startFlight(canvas, chapters, reduce, signal, refresh) {
   const portrait = matchMedia(
     '(max-aspect-ratio:1/1), (max-width:760px) and (min-height:601px)',
   )
   const clamp = (x) => Math.max(0, Math.min(1, x))
   const mix = (a, b, k) => a + (b - a) * k
   const smooth = (t) => t * t * (3 - 2 * t)
-  let progress = 0,
-    active = 0
   // A single cut sheet. Vertex values carry the occlusion of each crease.
   function paper() {
     const net = []
@@ -144,8 +142,7 @@ export function startFlight(canvas, chapters, reduce, signal) {
     good = false,
     small = false,
     width,
-    height,
-    frame = 0
+    height
   let px = 0,
     py = 0,
     dx = 0,
@@ -246,6 +243,7 @@ export function startFlight(canvas, chapters, reduce, signal) {
         e.preventDefault()
         good = false
         canvas.parentElement.classList.remove('live')
+        refresh()
       },
       { signal },
     )
@@ -254,6 +252,7 @@ export function startFlight(canvas, chapters, reduce, signal) {
       () => {
         good = true
         measure()
+        warmup()
       },
       { signal },
     )
@@ -477,31 +476,72 @@ export function startFlight(canvas, chapters, reduce, signal) {
     }
     return [x, y, size, bank, yaw, angle, flex, fan, distance]
   }
-  const paths = []
+  // One static indexed mesh, with a row per stroke and chapter. The GPU
+  // reads two adjacent sets of control points and interpolates in place.
+  const strokes = 24,
+    points = 113
+  const trailData = new Float32Array(chapters.length * strokes * points * 2)
+  const atlas = new T.DataTexture(
+    trailData,
+    points,
+    strokes * chapters.length,
+    T.RGFormat,
+    T.FloatType,
+  )
+  let paths
   function buildWake() {
-    for (let j = 0; j < 24; j++) {
-      const geometry = new T.BufferGeometry()
-      geometry.setAttribute(
-        'position',
-        new T.Float32BufferAttribute(new Float32Array(3 * 113), 3),
-      )
-      const line = new T.Line(
-        geometry,
-        new T.LineBasicMaterial({
-          color: j === 5 ? 0xf24a18 : 0x9a8e7b,
-          transparent: true,
-          depthWrite: false,
-        }),
-      )
-      const alpha = []
-      for (let i = 0; i < 113; i++)
-        alpha.push(1, 1, 1, smooth(clamp(Math.min(i, 112 - i) / 19)))
-      geometry.setAttribute('color', new T.Float32BufferAttribute(alpha, 4))
-      line.material.vertexColors = true
-      line.frustumCulled = false
-      paths.push(line)
-      air.add(line)
+    const geometry = new T.BufferGeometry()
+    const vertices = [],
+      indices = []
+    // Prefixes of the index buffer also draw the lower detail levels.
+    const order = [5]
+    for (const step of [4, 2, 1])
+      for (let j = 0; j < strokes; j += step)
+        if (!order.includes(j)) order.push(j)
+    for (const j of order) {
+      for (let i = 0; i < points; i++) {
+        const n = vertices.length / 3
+        vertices.push(i, j, smooth(clamp(Math.min(i, points - 1 - i) / 19)))
+        if (i) indices.push(n - 1, n)
+      }
     }
+    geometry.setIndex(indices)
+    geometry.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
+    paths = new T.LineSegments(
+      geometry,
+      new T.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          atlas: { value: atlas },
+          morph: { value: new T.Vector4() },
+          size: { value: new T.Vector3() },
+          strength: { value: 0 },
+        },
+        vertexShader: `
+        uniform highp sampler2D atlas;
+        uniform vec4 morph;
+        uniform vec3 size;
+        uniform float strength;
+        varying vec4 ink;
+        void main(){
+          ivec2 row=ivec2(position.xy)+ivec2(0,int(morph.x));
+          vec2 a=texelFetch(atlas,row,0).xy;
+          vec2 b=texelFetch(atlas,row+ivec2(0,${strokes}),0).xy;
+          vec2 uv=mix(a,b,morph.y)+morph.zw-.5;
+          vec3 p=vec3(uv,1.)*size;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+          ink=position.y==5.?vec4(242.,74.,24.,.68):vec4(154.,142.,123.,.216);
+          ink.rgb/=255.;
+          ink.a*=position.z*strength;
+        }`,
+        fragmentShader: `
+        varying vec4 ink;
+        void main(){gl_FragColor=ink;}`,
+      }),
+    )
+    paths.frustumCulled = false
+    air.add(paths)
   }
   function wake(k, t, q) {
     switch (k) {
@@ -794,12 +834,13 @@ export function startFlight(canvas, chapters, reduce, signal) {
   let firstFrame,
     skipAt,
     opening = false,
-    pathKey = '',
-    poses = {},
-    trails = {}
+    poses = {}
   const ease = (v, a, b) => smooth(clamp((v - a) / (b - a)))
 
-  function render(now) {
+  const near = (id) => Number(id === 'powerx' || (small && id in closeUps))
+  const trailWeight = (id) =>
+    id === 'victor' ? 0.66 : id === 'projets' ? 0.8 : 1
+  function render(now, progress) {
     if (!good) return
     const still = reduce.matches
     const time = still ? 0 : now * 0.001
@@ -826,11 +867,14 @@ export function startFlight(canvas, chapters, reduce, signal) {
     const fold = ease(elapsed, 0.06, 1.47)
     const launch = ease(elapsed, 0.83, 2.41)
     const rising = Math.sin(launch * Math.PI)
-    const at = still ? active : progress
+    const at = still ? Math.round(progress) : progress
     const index = Math.min(chapters.length - 2, Math.floor(at)),
       k = chapters[index].id,
       next = chapters[index + 1].id
-    const t = ease(at - index, 0.098, 0.902)
+    // Keep the wings clear of the copy during its fade, without a
+    // stationary interval on either side of a chapter boundary.
+    const phase = smooth(at - index)
+    const t = mix(phase, smooth(phase), 0.86)
     const interp = (a, b) => mix(a, b, t)
     const arc = Math.sin(t * Math.PI)
     const mid = arc ** 2
@@ -866,21 +910,21 @@ export function startFlight(canvas, chapters, reduce, signal) {
     const marks = (small ? mobilePasses : passes)[index]
     const pass = Math.sin(Math.PI * (t - 0.023 * arc)) ** 2
     const zoom = cameraDistance / distance
-    const near = (id) => Number(id === 'powerx' || (small && id in closeUps))
     const proximity = interp(near(k), near(next))
     // Vary the interval between strokes and spend most of the flight gliding.
     // The wing tips and fuselage lag the downstroke by different amounts.
-    flock.forEach((bird, i) => {
+    const formationLag = arc * Math.cos(Math.PI * t * 0.45)
+    for (let i = 0; i < flock.length; i++) {
+      const bird = flock[i]
       const a = poses[k][i],
         b = poses[next][i]
       const seed = i * 2.39996
       const gap = i ? 0.054 + 0.086 * (0.5 + 0.5 * Math.cos(seed)) : 0
-      const f = t - gap * Math.sin(Math.PI * t) * Math.cos(Math.PI * t * 0.45)
-      const sample = (j) => mix(a[j], b[j], f)
-      const sz = sample(2)
+      const f = t - gap * formationLag
+      const sz = mix(a[2], b[2], f)
       const arrival = i ? ease(elapsed, 1.28 + i * 0.052, 2.02 + i * 0.048) : 1
       bird.visible = sz > 0.00035 && arrival > 0 && (!small || i < 10)
-      if (!bird.visible) return
+      if (!bird.visible) continue
       const clock = time - (i ? 0.16 + 0.029 * i : 0)
       const drift = still
         ? 0
@@ -911,11 +955,11 @@ export function startFlight(canvas, chapters, reduce, signal) {
       const rollAdjust = still
         ? 0
         : 0.024 * Math.sin(clock * 0.91 + seed) + 0.017 * Math.sin(clock * 1.48)
-      let x = sample(0),
-        y = sample(1),
-        bank = sample(3),
-        yaw = sample(4),
-        heading = sample(5)
+      let x = mix(a[0], b[0], f),
+        y = mix(a[1], b[1], f),
+        bank = mix(a[3], b[3], f),
+        yaw = mix(a[4], b[4], f),
+        heading = mix(a[5], b[5], f)
       let scale =
         sz *
         S *
@@ -950,7 +994,7 @@ export function startFlight(canvas, chapters, reduce, signal) {
             (1 - 0.82 * Math.max(proximity, mid))
         if (scale < S * 0.00035) {
           bird.visible = false
-          return
+          continue
         }
         x += 0.012 * drift * (1 - 0.69 * proximity) - (1 - arrival) * 0.145
         y +=
@@ -1017,50 +1061,27 @@ export function startFlight(canvas, chapters, reduce, signal) {
       const u = bird.material.uniforms
       u.fold.value = i ? 1 : fold
       u.flex.value =
-        mix(sample(6), -0.075, mid) +
+        mix(mix(a[6], b[6], f), -0.075, mid) +
         stroke * (i ? 1 : 0.82) +
         (i ? 0 : rising * (0.04 + 0.16 * Math.sin(launch * 6.28)))
       u.bend.value = follow + 0.04 * drift + 0.125 * arc
       u.trim.value = rollAdjust + px * 0.029
-      u.fan.value = sample(7) - 0.18 * stroke
+      u.fan.value = mix(a[7], b[7], f) - 0.18 * stroke
       u.haze.value = i
         ? mix(0.99, clamp(0.048 - z * 0.62 + 0.065 * Math.sin(seed)), arrival)
         : 0
-    })
-    // Only update the line buffers while moving between chapters.
-    const key = opening ? -1 : at
-    const trailWeight = (id) =>
-      id === 'victor' ? 0.66 : id === 'projets' ? 0.8 : 1
-    if (key !== pathKey || opening)
-      paths.forEach((line, j) => {
-        line.visible = j % detail === 0 || j === 5
-        line.quaternion.identity().slerp(camera.quaternion, 0.93)
-        if (!line.visible) return
-        const attr = line.geometry.attributes.position,
-          a = trails[k][j],
-          b = trails[next][j]
-        if (key !== pathKey) {
-          for (let m = 0; m < attr.count; m++) {
-            const x =
-              interp(a[m * 2], b[m * 2]) +
-              (small ? 0.025 : mx - interp(shots[k][0], shots[next][0])) * mid
-            const y =
-              interp(a[m * 2 + 1], b[m * 2 + 1]) +
-              (small ? -0.157 : my - interp(shots[k][1], shots[next][1])) * mid
-            attr.setXYZ(
-              m,
-              (x - 0.5) * W * 1.42,
-              (0.5 - y) * H * 1.42,
-              -distance * 0.42,
-            )
-          }
-          attr.needsUpdate = true
-        }
-        line.material.opacity =
-          (j === 5 ? 0.68 : 0.216) *
-          interp(trailWeight(k), trailWeight(next)) *
-          ease(elapsed, 1.25, 2.31)
-      })
+    }
+    const trail = paths.material.uniforms
+    paths.quaternion.identity().slerp(camera.quaternion, 0.93)
+    trail.morph.value.set(
+      index * strokes,
+      t,
+      (small ? 0.025 : mx - interp(shots[k][0], shots[next][0])) * mid,
+      (small ? -0.157 : my - interp(shots[k][1], shots[next][1])) * mid,
+    )
+    trail.size.value.set(W * 1.42, -H * 1.42, -distance * 0.42)
+    trail.strength.value =
+      interp(trailWeight(k), trailWeight(next)) * ease(elapsed, 1.25, 2.31)
     const show = (id) => interp(Number(k === id), Number(next === id))
     const uniforms = sheet.material.uniforms
     sheet.visible = show('talkr') + show('naval') + show('ces') > 0
@@ -1070,80 +1091,100 @@ export function startFlight(canvas, chapters, reduce, signal) {
       uniforms.time.value = time * 0.24
       uniforms.phone.value = small ? 1 : 0
     }
-    pathKey = key
     renderer.render(scene, camera)
-    if (good && !canvas.parentElement.classList.contains('live'))
+    if (good && !canvas.parentElement.classList.contains('live')) {
+      canvas.parentElement.style.opacity = ''
       canvas.parentElement.classList.add('live')
+    }
   }
   let quality = 1,
-    detail = 1,
+    pending = 1,
     samples = 0,
     average = 16.7,
     ceiling = 1
+  let resizePending = false,
+    ready = false
   function resolution() {
     const cap = Math.min(
       devicePixelRatio,
       small ? 1.62 : 1.8,
-      Math.sqrt(3100000 / (width * height)),
+      Math.sqrt(2500000 / (width * height)),
     )
-    renderer.setPixelRatio(cap * quality)
-    renderer.setSize(width, height, false)
-    detail = (small ? 2 : 1) * (quality < 0.84 ? 2 : 1)
-    pathKey = null
+    renderer.setDrawingBufferSize(width, height, cap * quality)
+    const step = (small ? 2 : 1) * (quality < 0.84 ? 2 : 1)
+    const count = step === 1 ? strokes : strokes / step + 1
+    paths.geometry.setDrawRange(0, count * 2 * (points - 1))
   }
   function measure() {
-    width = innerWidth
-    height = innerHeight
     const changed = small !== portrait.matches
     small = portrait.matches
-    if (changed || !poses.victor)
+    if (changed || !poses.victor) {
+      let offset = 0
       for (const { id } of chapters) {
         poses[id] = flock.map((_, i) => pose(id, i))
-        trails[id] = paths.map((line, j) => {
-          const count = line.geometry.attributes.position.count
-          const result = new Float32Array(count * 2)
-          for (let n = 0; n < count; n++)
-            result.set(curve(id, n / (count - 1), j / 23), n * 2)
-          return result
-        })
+        for (let j = 0; j < strokes; j++)
+          for (let n = 0; n < points; n++) {
+            const xy = curve(id, n / (points - 1), j / (strokes - 1))
+            trailData[offset++] = xy[0]
+            trailData[offset++] = xy[1]
+          }
       }
-    if (good) {
-      resolution()
-      camera.aspect = width / height
-      camera.updateProjectionMatrix()
+      atlas.needsUpdate = true
     }
-    request()
+    width = innerWidth
+    height = innerHeight
+    camera.aspect = width / height
+    camera.updateProjectionMatrix()
+    resizePending = true
+    refresh()
   }
-  function draw(now) {
-    frame = 0
-    if (!good || document.hidden) return
+  // Compile every variant and submit every VAO, including the terrain
+  // and launch shadow that are absent from most frames. Keep the canvas
+  // hidden until the first real frame has been drawn.
+  function warmup() {
+    ready = false
+    resolution()
+    resizePending = false
+    camera.position.z = 10
+    for (const object of air.children) object.visible = true
+    sheet.material.uniforms.world.value.set(9, 6, 10)
+    renderer.compile(scene, camera)
+    renderer.setScissor(0, 0, 1, 1)
+    renderer.setScissorTest(true)
+    renderer.render(scene, camera)
+    renderer.setScissorTest(false)
+    ready = good
+    refresh()
+  }
+  function draw(now, progress, moving, changed) {
+    if (!good || !ready) return false
     const dt = now - lastFrame
+    if (reduce.matches) dx = dy = px = py = 0
     if (!reduce.matches && dt > 0 && dt < 250 && !opening) {
       average = mix(average, dt, 0.085)
       if (++samples >= 90) {
-        // Leave headroom after a downgrade to avoid toggling DPR every few seconds.
         if (average > 21) ceiling = quality
-        const next =
+        pending =
           average > 21
             ? Math.max(small ? 0.63 : 0.7, quality - 0.15)
             : average < 17.6
               ? Math.max(quality, Math.min(ceiling - 0.06, quality + 0.05))
               : quality
-        if (next !== quality) {
-          quality = next
-          resolution()
-        }
         samples = 0
       }
     }
-    render(now)
+    const resting =
+      !moving && !opening && Math.abs(dx - px) + Math.abs(dy - py) < 0.005
+    const resize = resting && (resizePending || pending !== quality)
+    if (resize) {
+      quality = pending
+      resolution()
+      resizePending = false
+    }
+    if (!reduce.matches || changed || resize) render(now, progress)
     lastFrame = now
-    if (!reduce.matches) request()
+    return good && (!reduce.matches || resizePending || pending !== quality)
   }
-  function request() {
-    if (!frame) frame = requestAnimationFrame(draw)
-  }
-
   init()
   if (!good) return
   addEventListener('resize', measure, { signal })
@@ -1157,12 +1198,11 @@ export function startFlight(canvas, chapters, reduce, signal) {
     },
     { signal },
   )
-  document.addEventListener('visibilitychange', request, { signal })
   signal.addEventListener(
     'abort',
     () => {
       good = false
-      cancelAnimationFrame(frame)
+      atlas.dispose()
       flock[0].geometry.dispose()
       for (const item of air.children) {
         if (item.geometry !== flock[0].geometry) item.geometry.dispose()
@@ -1174,10 +1214,6 @@ export function startFlight(canvas, chapters, reduce, signal) {
     { once: true },
   )
   measure()
-  return (value) => {
-    if (reduce.matches) dx = dy = px = py = 0
-    progress = value
-    active = Math.round(value)
-    request()
-  }
+  warmup()
+  return good ? draw : undefined
 }
