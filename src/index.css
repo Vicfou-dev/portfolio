@@ -264,7 +264,6 @@ nav a[aria-current]:after {
 }
 #sky:not(.live) {
   background-image: url(/vol.webp);
-  opacity: var(--still, 1);
 }
 #sky:not(.live) canvas {
   display: none;
@@ -676,9 +675,27 @@ h3 svg {
 main {
   overflow: clip;
 }
-.chapter > div,
-.chapter > blockquote {
-  translate: 0 var(--offset, 0);
+/* The document keeps its native anchors and scroll extent. Only the
+   active layer is painted in viewport coordinates after hydration. */
+.stage {
+  display: contents;
+}
+.staged .stage {
+  display: flex;
+  position: fixed;
+  inset: 0 0 auto;
+  min-height: inherit;
+  padding: inherit;
+  align-items: inherit;
+  justify-content: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+.staged .current .stage {
+  pointer-events: auto;
+}
+.chapter:focus {
+  outline: none;
 }
 #edf .copy {
   width: min(36vw, 570px);
@@ -828,18 +845,6 @@ nav a:focus-visible:after {
   }
   #advance:not([href='#victor']):hover svg {
     transform: translateY(2px);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .chapter .copy,
-  .chapter .name,
-  .chapter blockquote {
-    translate: var(--drift, 0px) var(--offset, 0px);
-  }
-  .chapter .copy p,
-  .chapter .copy .links,
-  .chapter .role {
-    translate: 0 var(--follow, 0px);
   }
 }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {

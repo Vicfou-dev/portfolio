@@ -3,6 +3,14 @@ import { useOutletContext } from 'react-router'
 import Header from '../components/Header'
 import { useFlight } from '../flight/useFlight'
 
+function Chapter({ children, ...props }) {
+  return (
+    <section {...props} tabIndex={-1}>
+      <div className="stage">{children}</div>
+    </section>
+  )
+}
+
 function Paris() {
   const [now, setNow] = useState('')
   useEffect(() => {
@@ -89,7 +97,7 @@ export default function Home() {
 
       <Header active={'#' + current} />
       <main>
-        <section className="chapter" id="victor">
+        <Chapter className="chapter" id="victor">
           <div className="name">
             <h1>
               Victor
@@ -119,8 +127,8 @@ export default function Home() {
                 : 'The best technology is worthless without distribution. I put tech at the service of distribution.'}
             </p>
           </blockquote>
-        </section>
-        <section className="chapter" id="powerx">
+        </Chapter>
+        <Chapter className="chapter" id="powerx">
           <div className="copy">
             <h2>PowerX</h2>
             <p>
@@ -140,8 +148,8 @@ export default function Home() {
               </svg>
             </a>
           </div>
-        </section>
-        <section className="chapter right" id="talkr">
+        </Chapter>
+        <Chapter className="chapter right" id="talkr">
           <div className="copy">
             <h2>Talkr.ai</h2>
             <p>
@@ -158,8 +166,8 @@ export default function Home() {
               </svg>
             </a>
           </div>
-        </section>
-        <section className="chapter" id="edf">
+        </Chapter>
+        <Chapter className="chapter" id="edf">
           <div className="copy">
             <h2>EDF</h2>
             <p>
@@ -168,8 +176,8 @@ export default function Home() {
                 : 'At Talkr.ai, we launched and scaled voice assistants for EDF’s call centers.'}
             </p>
           </div>
-        </section>
-        <section className="chapter high" id="naval">
+        </Chapter>
+        <Chapter className="chapter high" id="naval">
           <div className="copy">
             <h2>Naval Group</h2>
             <p>
@@ -178,8 +186,8 @@ export default function Home() {
                 : 'At Talkr.ai, we built an app to deliver critical information in real time and a chatbot to train crews.'}
             </p>
           </div>
-        </section>
-        <section className="chapter right" id="mozilla">
+        </Chapter>
+        <Chapter className="chapter right" id="mozilla">
           <div className="copy">
             <h2>Mozilla</h2>
             <p>
@@ -188,8 +196,8 @@ export default function Home() {
                 : 'With Talkr.ai, I contributed to Common Voice, Mozilla’s open collection of voice recordings.'}
             </p>
           </div>
-        </section>
-        <section className="chapter" id="genesys">
+        </Chapter>
+        <Chapter className="chapter" id="genesys">
           <div className="copy">
             <h2>Genesys</h2>
             <p>
@@ -198,8 +206,8 @@ export default function Home() {
                 : 'We fully integrated Talkr.ai with Genesys Cloud.'}
             </p>
           </div>
-        </section>
-        <section className="chapter high" id="ces">
+        </Chapter>
+        <Chapter className="chapter high" id="ces">
           <div className="copy">
             <h2>
               4 <span>×</span> CES
@@ -211,8 +219,8 @@ export default function Home() {
                 : 'I presented Talkr.ai’s voice AI solutions at four editions of CES.'}
             </p>
           </div>
-        </section>
-        <section className="chapter right" id="chiffres">
+        </Chapter>
+        <Chapter className="chapter right" id="chiffres">
           <div className="copy">
             <h2 className="sr">{fr ? 'En chiffres' : 'In numbers'}</h2>
             <dl>
@@ -236,8 +244,8 @@ export default function Home() {
               </div>
             </dl>
           </div>
-        </section>
-        <section className="chapter right" id="projets">
+        </Chapter>
+        <Chapter className="chapter right" id="projets">
           <div className="copy">
             <h2 className="sr">{fr ? 'Autres projets' : 'Other projects'}</h2>
             <article>
@@ -272,8 +280,8 @@ export default function Home() {
               </p>
             </article>
           </div>
-        </section>
-        <section className="chapter" id="contact">
+        </Chapter>
+        <Chapter className="chapter" id="contact">
           <div className="copy">
             <h2>Victor Morel</h2>
             <p>
@@ -311,7 +319,7 @@ export default function Home() {
               </a>
             </div>
           </div>
-        </section>
+        </Chapter>
       </main>
       <aside id="rail">
         {rail.map(([id, name], index) => (
