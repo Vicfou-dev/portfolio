@@ -5,12 +5,12 @@
 }
 .journal {
   margin: 0 auto;
-  padding: clamp(90px, 14vh, 190px) var(--pad) 3rem;
+  padding: clamp(90px, 12vh, 160px) min(var(--pad), 112px) 3rem;
   max-width: 1500px;
   letter-spacing: -0.024em;
 }
 .mast {
-  padding: 4vw 0 7vw;
+  padding: min(4vw, 60px) 0 min(7vw, 108px);
   background: url(/vol.webp) no-repeat right 32%;
   background-size: 55% auto;
   position: relative;
@@ -91,6 +91,7 @@
   line-height: 1.015;
   letter-spacing: -0.06em;
   margin-top: 0.55em;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 .lead {
@@ -156,11 +157,44 @@
   gap: 1em;
   flex-wrap: wrap;
 }
+.error-page {
+  min-height: min(65vh, 650px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.error-page h1 {
+  max-width: 47%;
+  font-size: clamp(64px, 7.5vw, 110px);
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.error-page .links {
+  align-items: center;
+  gap: 1em;
+}
+.error-page .links a {
+  flex-basis: auto;
+  padding-block: 0.5em;
+}
 @media (max-width: 850px) {
-  .mast {
-    padding: 0 0 56vw;
-    background-size: 100% auto;
+  .journal {
+    padding-top: clamp(68px, 10svh, 112px);
+  }
+  .mast.error-page {
+    min-height: 80svh;
     background-position: bottom center;
+    padding-bottom: 61vw;
+  }
+  .mast.error-page h1 {
+    max-width: 100%;
+    font-size: min(16vw, 94px);
+  }
+
+  .mast {
+    padding: 0 0 61vw;
+    background-size: 100% auto;
+    background-position: center calc(100% - 4vw);
   }
   .mast h1 {
     font-size: 19vw;
@@ -194,9 +228,7 @@
   .body-copy ul {
     padding-left: 1.2em;
   }
-  .story h1 {
-    overflow-wrap: anywhere;
-  }
+
   .more {
     margin-top: 2em;
   }

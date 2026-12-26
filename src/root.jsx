@@ -6,6 +6,7 @@ import {
   useLoaderData,
   useMatches,
   useRouteError,
+  useRouteLoaderData,
   isRouteErrorResponse,
 } from 'react-router'
 import { useState } from 'react'
@@ -13,7 +14,7 @@ import './index.css'
 import './reading.css'
 
 const origin = 'https://victor-morel.com'
-const image = origin + '/og-image.png'
+const image = origin + '/og-coo.jpg'
 const person = {
   '@type': 'Person',
   '@id': origin + '/#victor',
@@ -37,6 +38,47 @@ export function loader({ request }) {
   return /(?:^|;\s*)vm-lang=fr(?:;|$)/.test(request.headers.get('Cookie') || '')
     ? 'fr'
     : 'en'
+}
+
+function Artwork({ lang }) {
+  const alt =
+    lang === 'fr'
+      ? 'Victor Morel, COO, PowerX — un oiseau en papier vermillon déploie ses ailes sur fond encre.'
+      : 'Victor Morel, COO, PowerX — a vermilion paper bird spreads its wings against an ink-black background.'
+  return (
+    <>
+      <meta name="theme-color" content="#f6f5f1" />
+      <link
+        rel="icon"
+        type="image/x-icon"
+        href="/favicon.ico"
+        sizes="16x16 32x32 48x48"
+      />
+      <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192" />
+      <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+      <link
+        rel="apple-touch-icon"
+        href="/apple-touch-icon.png"
+        sizes="180x180"
+      />
+      <link rel="manifest" href="/manifest.webmanifest" />
+      <link
+        rel="preload"
+        href="/dm-sans-600.woff2"
+        as="font"
+        type="font/woff2"
+        crossOrigin="anonymous"
+      />
+      <meta property="og:image" content={image} />
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={alt} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content={image} />
+      <meta name="twitter:image:alt" content={alt} />
+    </>
+  )
 }
 
 function Metadata({ lang, route }) {
@@ -80,17 +122,12 @@ function Metadata({ lang, route }) {
       <meta property="og:url" content={url} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
-      <meta property="og:image" content={image} />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content="Victor Morel, COO, PowerX" />
       {article && (
         <meta property="article:published_time" content={article.date} />
       )}
-      <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={image} />
+      <Artwork lang={lang} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -121,17 +158,6 @@ export default function Root() {
           name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
-        <meta name="theme-color" content="#f6f5f1" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="apple-touch-icon" href="/icon-512.png" />
-        <link rel="manifest" href="/manifest.webmanifest" />
-        <link
-          rel="preload"
-          href="/dm-sans-600.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
         <Metadata lang={lang} route={route} />
         <Links />
       </head>
@@ -146,21 +172,40 @@ export default function Root() {
 
 export function ErrorBoundary() {
   const error = useRouteError()
+  const lang = useRouteLoaderData('root') || 'en'
   const title =
     isRouteErrorResponse(error) && error.status === 404
       ? 'Page not found'
       : 'Something went wrong'
   return (
-    <html lang="en">
+    <html lang={lang} className="reading">
       <head>
+        <meta charSet="utf-8" />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
         <title>{title}</title>
+        <meta property="og:title" content={title} />
+        <meta name="twitter:title" content={title} />
+        <Artwork lang={lang} />
         <meta name="robots" content="noindex" />
         <Links />
       </head>
       <body>
         <main className="journal">
-          <h1>{title}</h1>
-          <a href="/">Victor Morel</a> · <a href="/blog">Blog</a>
+          <div className="mast error-page">
+            <h1 lang="en">{title}</h1>
+            <div className="links">
+              <a className="jump" href="/">
+                Victor Morel
+              </a>{' '}
+              ·{' '}
+              <a className="jump" href="/blog">
+                Blog
+              </a>
+            </div>
+          </div>
         </main>
         <Scripts />
       </body>
