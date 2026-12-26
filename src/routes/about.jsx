@@ -1,3 +1,4 @@
+import { WhatsApp } from '../components/Contact'
 import { useOutletContext } from 'react-router'
 import { Reading } from '../components/Reading'
 
@@ -144,6 +145,8 @@ export default function About() {
             <a href="mailto:victormorel.pro@gmail.com">
               victormorel.pro@gmail.com
             </a>
+            {fr ? ', sur ' : ', on '}
+            <WhatsApp inline />
             {fr ? ' ou sur ' : ' or on '}
             <a href="https://www.linkedin.com/in/victor-morel-pro">LinkedIn</a>.
           </p>

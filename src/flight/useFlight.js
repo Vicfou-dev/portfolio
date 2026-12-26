@@ -1,9 +1,10 @@
+import { createFlight } from './motion'
 import { useEffect, useState } from 'react'
 
 const clamp = (t) => Math.max(0, Math.min(1, t))
 const smooth = (t) => t * t * (3 - 2 * t)
 
-export function useFlight() {
+export function useFlight(sound) {
   const [active, setActive] = useState(0)
   useEffect(() => {
     const main = document.querySelector('main')
@@ -24,14 +25,10 @@ export function useFlight() {
       previous = 0,
       current = -1,
       displayed = -1
-    let position = scrollY,
-      first = position,
-      second = position
-    let destination = position,
+    const flight = createFlight()
+    let selected = -1,
       movingUntil = 0,
-      navigation,
       dirty = true
-
     function request() {
       if (!frame && !signal.aborted) frame = requestAnimationFrame(tick)
     }
@@ -43,41 +40,29 @@ export function useFlight() {
       stops = offsets
       refresh()
     }
-    function reset(y) {
-      first = second = position = destination = y
-    }
-    // Exact step response of three cascaded low-pass filters. The weights
-    // are positive and sum to one, even on a late or high-refresh frame.
-    function approach(target, dt) {
-      if ((target - destination) * (destination - position) < 0)
-        first = second = position
-      destination = target
-      const u = dt / 37
-      const decay = Math.exp(-u)
-      const a = first - target,
-        b = second - target
-      position = target + decay * (position - target + u * b + 0.5 * u * u * a)
-      second = target + decay * (b + u * a)
-      first = target + decay * a
-      if (Math.abs(target - position) < 0.02) reset(target)
-    }
     function paint(p) {
       const index = Math.round(p)
       if (current < 0) main.classList.add('staged')
       if (current !== index) {
         if (current >= 0) chapters[current].classList.remove('current')
         chapters[index].classList.add('current')
-        setActive(index)
         current = index
       }
       const distance = Math.abs(p - index)
-      const fade = reduce.matches ? 0 : clamp((distance - 0.2) / 0.255)
+      const fade = reduce.matches
+        ? 0
+        : Math.max(
+            clamp((distance - 0.26) / 0.125),
+            clamp(flight.weight / 0.24),
+          )
       const visible = fade < 1 ? index : -1
       if (displayed !== visible) {
         if (displayed >= 0) {
           stages[displayed].style.opacity = ''
           stages[displayed].style.transform = ''
+          stages[displayed].classList.remove('readable')
         }
+        if (visible >= 0) stages[visible].classList.add('readable')
         displayed = visible
       }
       if (visible >= 0) {
@@ -96,40 +81,33 @@ export function useFlight() {
     function tick(now) {
       frame = 0
       if (document.hidden) return
-      const dt = previous ? Math.max(0, Math.min(50, now - previous)) : 16.67
+      const dt = previous ? Math.max(0, Math.min(100, now - previous)) : 16.67
       previous = now
-      const old = position
-      // Only explicit anchor clicks drive scrollTo. Wheel, touch and keyboard
-      // input always belong to the browser.
-      if (navigation) {
-        const { from, index, start, duration } = navigation
-        const t = reduce.matches ? 1 : clamp((now - start) / duration)
-        reset(from + (stops[index] - from) * smooth(t))
-        window.scrollTo(0, position)
-        if (t === 1) {
-          navigation = null
-          chapters[index].focus({ preventScroll: true })
-        }
-      } else {
-        const y = Math.max(0, Math.min(scrollY, stops[last]))
-        if (reduce.matches || current < 0) reset(y)
-        else if (y !== position) approach(y, dt)
-      }
-      const changed = dirty || old !== position
-      if (changed) movingUntil = now + 300
+      const y = Math.max(0, Math.min(scrollY, stops[last]))
       let n = 0
-      while (n < last - 1 && position >= stops[n + 1]) n++
-      const p = n + clamp((position - stops[n]) / (stops[n + 1] - stops[n]))
-      if (changed) paint(p)
-      const animate = draw?.(now, p, now < movingUntil, changed)
+      while (n < last - 1 && y >= stops[n + 1]) n++
+      const target = n + clamp((y - stops[n]) / (stops[n + 1] - stops[n]))
+      if (selected !== Math.round(target)) {
+        selected = Math.round(target)
+        setActive(selected)
+      }
+      const old = flight.position,
+        wasDirect = flight.direct
+      flight.advance(target, dt * 0.001, reduce.matches)
+      const p = flight.position
+      const changed = dirty || old !== p || flight.direct || wasDirect
+      if (old !== p || flight.direct) movingUntil = now + 300
+      if (changed) {
+        paint(flight.base)
+        sound.progress = p
+      }
+      const animate = draw?.(now, p, now < movingUntil, changed, flight)
+      sound.engine?.frame(now, p, reduce.matches)
       dirty = false
-      if (animate || navigation || position !== destination) request()
+      if (animate || flight.direct || p !== target) request()
       else previous = 0
     }
 
-    function interrupt() {
-      navigation = null
-    }
     function click(e) {
       if (
         e.defaultPrevented ||
@@ -147,22 +125,15 @@ export function useFlight() {
       e.preventDefault()
       if (location.hash !== link.hash)
         history.pushState(history.state, '', link.hash)
-      const distance = Math.abs(stops[index] - position)
-      navigation = {
-        from: position,
-        index,
-        start: performance.now(),
-        duration: Math.min(1450, 350 + distance * 0.22),
-      }
+      window.scrollTo(0, stops[index])
+      chapters[index].focus({ preventScroll: true })
       request()
     }
     function focus(e) {
       const section = e.target.closest('.chapter')
       if (!section || section === e.target || section === chapters[displayed])
         return
-      interrupt()
-      reset(stops[chapters.indexOf(section)])
-      window.scrollTo(0, position)
+      window.scrollTo(0, stops[chapters.indexOf(section)])
       dirty = true
       request()
     }
@@ -172,15 +143,8 @@ export function useFlight() {
     }
     const layout = new ResizeObserver(measure)
     chapters.forEach((c) => layout.observe(c))
+    window.addEventListener('resize', measure, passive)
     window.addEventListener('scroll', request, passive)
-    for (const type of [
-      'wheel',
-      'touchstart',
-      'pointerdown',
-      'keydown',
-      'popstate',
-    ])
-      window.addEventListener(type, interrupt, passive)
     document.addEventListener('visibilitychange', refresh, { signal })
     document.addEventListener('click', click, { signal })
     document.addEventListener('focusin', focus, { signal })
@@ -195,6 +159,7 @@ export function useFlight() {
           reduce,
           signal,
           refresh,
+          sound,
         )
         if (signal.aborted) return
         if (!draw) sky.classList.add('still')
@@ -208,6 +173,6 @@ export function useFlight() {
       layout.disconnect()
       main.classList.remove('staged')
     }
-  }, [])
+  }, [sound])
   return active
 }
