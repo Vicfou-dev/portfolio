@@ -1,81 +1,168 @@
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
+import {
+  Links,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+  useLoaderData,
+  useMatches,
+  useRouteError,
+  isRouteErrorResponse,
+} from 'react-router'
+import { useState } from 'react'
 import './index.css'
+import './reading.css'
 
-export const links = () => [
-  { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-  { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-  { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-  { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap' },
-  { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap' },
-  { rel: 'apple-touch-icon', href: '/pwa-icon.svg' },
-  { rel: 'canonical', href: 'https://victor-morel.com/' },
-]
-
-export const meta = () => [
-  { charset: 'utf-8' },
-  { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
-  // Default SEO — overridden per route
-  { title: 'Victor Morel — Forward Deployer Engineer | AI Systems at Scale' },
-  { name: 'description', content: 'I deploy production-ready AI systems in the field — voice agents at talkr.ai, LLM pipelines, computer vision at scale. Not POCs. Not demos. Systems that run.' },
-  { name: 'author', content: 'Victor Morel' },
-  { name: 'robots', content: 'index, follow' },
-  { name: 'theme-color', content: '#080808' },
-  // OG defaults
-  { property: 'og:type', content: 'website' },
-  { property: 'og:site_name', content: 'Victor Morel — Forward Deployer Engineer' },
-  { property: 'og:title', content: 'Victor Morel — Forward Deployer Engineer | AI Systems at Scale' },
-  { property: 'og:description', content: 'I deploy production AI in the field — voice agents, LLM pipelines, vision systems at 5M req/day. talkr.ai, yomimanga, manju.' },
-  { property: 'og:image', content: 'https://victor-morel.com/og-image.jpg' },
-  { property: 'og:image:width', content: '1200' },
-  { property: 'og:image:height', content: '630' },
-  { property: 'og:url', content: 'https://victor-morel.com/' },
-  // Twitter
-  { name: 'twitter:card', content: 'summary_large_image' },
-  { name: 'twitter:title', content: 'Victor Morel — Forward Deployer Engineer | AI Systems at Scale' },
-  { name: 'twitter:description', content: 'I deploy production AI in the field — voice agents, LLM pipelines, vision systems at 5M req/day.' },
-  { name: 'twitter:image', content: 'https://victor-morel.com/og-image.jpg' },
-]
-
-const jsonLd = {
-  '@context': 'https://schema.org',
+const origin = 'https://victor-morel.com'
+const image = origin + '/og-image.png'
+const person = {
   '@type': 'Person',
+  '@id': origin + '/#victor',
   name: 'Victor Morel',
-  url: 'https://victor-morel.com',
-  jobTitle: 'Forward Deployer Engineer',
-  description: 'Forward Deployer Engineer specializing in production AI systems — voice agents, LLM pipelines, computer vision at scale. Built talkr.ai, yomimanga (5M req/day), manju.',
-  knowsAbout: ['AI Deployment', 'LLM Integration', 'Voice AI', 'Computer Vision', 'Prompt Engineering', 'Edge Infrastructure', 'MCP & AI Agents', 'React', 'PHP', 'Python'],
+  jobTitle: 'COO',
+  worksFor: {
+    '@type': 'Organization',
+    name: 'PowerX',
+    url: 'https://www.powerx.one',
+  },
+  homeLocation: { '@type': 'City', name: 'Paris' },
+  nationality: 'French',
+  url: origin + '/',
   sameAs: [
     'https://github.com/Vicfou-dev',
     'https://www.linkedin.com/in/victor-morel-pro',
-    'https://www.malt.fr/profile/victormorel1',
   ],
 }
 
+export function loader({ request }) {
+  return /(?:^|;\s*)vm-lang=fr(?:;|$)/.test(request.headers.get('Cookie') || '')
+    ? 'fr'
+    : 'en'
+}
+
+function Metadata({ lang, route }) {
+  const fr = lang === 'fr'
+  const url = origin + route.pathname
+  const article = route.data?.article
+  const isArticle = article || route.pathname === '/case/yomimanga'
+  const [title, description] = article
+    ? [article.title + ' | Victor Morel', article.description]
+    : (route.handle?.metadata(fr) ??
+      (fr
+        ? [
+            'Victor Morel — COO de PowerX · Paris',
+            'Victor Morel, COO de PowerX à Paris. Co-fondateur et ex-CTO de Talkr.ai, startup française d’IA vocale.',
+          ]
+        : [
+            'Victor Morel — COO at PowerX · Paris',
+            'Victor Morel, COO at PowerX in Paris. Co-founder and former CTO at Talkr.ai, a French voice AI startup.',
+          ]))
+  const graph = [person]
+  if (isArticle)
+    graph.push({
+      '@type': 'Article',
+      url,
+      image,
+      headline: article?.title || title,
+      description,
+      datePublished: article?.date,
+      keywords: article?.tags,
+      inLanguage: article ? 'en' : lang,
+      author: { '@id': person['@id'] },
+    })
+  return (
+    <>
+      <title>{title}</title>
+      <meta name="description" content={description} />
+      <meta name="author" content="Victor Morel" />
+      <link rel="canonical" href={url} />
+      <meta property="og:site_name" content="Victor Morel — COO, PowerX" />
+      <meta property="og:type" content={isArticle ? 'article' : 'website'} />
+      <meta property="og:url" content={url} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:image" content={image} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content="Victor Morel, COO, PowerX" />
+      {article && (
+        <meta property="article:published_time" content={article.date} />
+      )}
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={image} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@graph': graph,
+          }).replaceAll('<', '\\u003c'),
+        }}
+      />
+    </>
+  )
+}
+
 export default function Root() {
+  const initial = useLoaderData()
+  const [lang, setLang] = useState(initial)
+  const route = useMatches().at(-1)
+  function choose(value) {
+    document.cookie =
+      'vm-lang=' + value + '; Path=/; Max-Age=31536000; SameSite=Lax'
+    setLang(value)
+  }
+  return (
+    <html lang={lang} className={route.pathname === '/' ? 'flight' : 'reading'}>
+      <head>
+        <meta charSet="utf-8" />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <meta name="theme-color" content="#f6f5f1" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="apple-touch-icon" href="/icon-512.png" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link
+          rel="preload"
+          href="/dm-sans-600.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <Metadata lang={lang} route={route} />
+        <Links />
+      </head>
+      <body>
+        <Outlet context={{ lang, choose, fr: lang === 'fr' }} />
+        {route.pathname !== '/' && <ScrollRestoration />}
+        <Scripts />
+      </body>
+    </html>
+  )
+}
+
+export function ErrorBoundary() {
+  const error = useRouteError()
+  const title =
+    isRouteErrorResponse(error) && error.status === 404
+      ? 'Page not found'
+      : 'Something went wrong'
   return (
     <html lang="en">
       <head>
-        <Meta />
+        <title>{title}</title>
+        <meta name="robots" content="noindex" />
         <Links />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
       </head>
       <body>
-        <Outlet />
-        <ScrollRestoration />
+        <main className="journal">
+          <h1>{title}</h1>
+          <a href="/">Victor Morel</a> · <a href="/blog">Blog</a>
+        </main>
         <Scripts />
-        {/* UAE Lead chat widget */}
-        <script
-          src="https://uaelead.com/widget/chat.js"
-          data-api-key="sk-a5827842e4e14981910eeecaefce72d5"
-          data-source-key="victor-morel"
-          data-accent-color="#6EE7F7"
-          data-locale="en"
-          data-tooltip="Tell me about your project"
-          async
-        />
       </body>
     </html>
   )

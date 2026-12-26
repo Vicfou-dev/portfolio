@@ -18,7 +18,7 @@
     <priority>0.9</priority>
     <lastmod>2026-07-14</lastmod>
   </url>
-  <!-- Batch 1 -->
+  <url><loc>https://victor-morel.com/blog/goal-engine-client-case-study</loc></url>
   <url>
     <loc>https://victor-morel.com/blog/voice-ai-production-lessons</loc>
     <changefreq>monthly</changefreq>
@@ -49,7 +49,6 @@
     <priority>0.8</priority>
     <lastmod>2026-02-14</lastmod>
   </url>
-  <!-- Batch 2 -->
   <url>
     <loc>https://victor-morel.com/blog/react-native-performance-optimization</loc>
     <changefreq>monthly</changefreq>
